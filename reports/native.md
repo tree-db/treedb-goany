@@ -13,15 +13,15 @@ and pipes. The output digests are the correctness evidence.
 
 ```text
 treedb b2d155005926a0b7b86ed82b3ad0f44ee91e1318
-goany ffc3007c4c2bed0369301f6eb6ad4ecae555c19b
-oracle PASS 1280 vectors, 129176 vectors/s including process and I/O, sha256 b272acbf8bb4657e365ba1330db8ca92c759ceaa974719e0a6ec33506553bb7d
-cpp PASS 1280 vectors, 501297 vectors/s including process and I/O, sha256 b272acbf8bb4657e365ba1330db8ca92c759ceaa974719e0a6ec33506553bb7d
-rust PASS 1280 vectors, 672013 vectors/s including process and I/O, sha256 b272acbf8bb4657e365ba1330db8ca92c759ceaa974719e0a6ec33506553bb7d
-escape-cpp PASS 256 vectors, 58126 vectors/s including process and I/O, sha256 66061b1c402ef79b983841eafb025d9e9f0da4958d7098538a4244e9b41e44d6
-escape-js PASS 256 vectors, 6795 vectors/s including process and I/O, sha256 66061b1c402ef79b983841eafb025d9e9f0da4958d7098538a4244e9b41e44d6
-escape-cpp-refs PASS 256 vectors, 146933 vectors/s including process and I/O, sha256 66061b1c402ef79b983841eafb025d9e9f0da4958d7098538a4244e9b41e44d6
-dot-cpp PASS 257 vectors, 128207 vectors/s including process and I/O, sha256 a6d408400ee6a82c7f72abe6f59b2d7031ebdf9f8f9664f9d95259da7ce3a294
-dot-js PASS 257 vectors, 5863 vectors/s including process and I/O, sha256 a6d408400ee6a82c7f72abe6f59b2d7031ebdf9f8f9664f9d95259da7ce3a294
-dot-cpp-refs PASS 257 vectors, 25364 vectors/s including process and I/O, sha256 a6d408400ee6a82c7f72abe6f59b2d7031ebdf9f8f9664f9d95259da7ce3a294
-precision-js PASS 1 vectors, 20 vectors/s including process and I/O, sha256 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+goany 3734d598ea0fb1e5c152cf3f757e18a188c25f28
+oracle PASS 1280 vectors, 122669 vectors/s including process and I/O, sha256 b272acbf8bb4657e365ba1330db8ca92c759ceaa974719e0a6ec33506553bb7d
+cpp PASS 1280 vectors, 148722 vectors/s including process and I/O, sha256 b272acbf8bb4657e365ba1330db8ca92c759ceaa974719e0a6ec33506553bb7d
+rust PASS 1280 vectors, 778082 vectors/s including process and I/O, sha256 b272acbf8bb4657e365ba1330db8ca92c759ceaa974719e0a6ec33506553bb7d
+escape-cpp PASS 256 vectors, 81229 vectors/s including process and I/O, sha256 66061b1c402ef79b983841eafb025d9e9f0da4958d7098538a4244e9b41e44d6
+escape-js PASS 256 vectors, 6569 vectors/s including process and I/O, sha256 66061b1c402ef79b983841eafb025d9e9f0da4958d7098538a4244e9b41e44d6
+escape-cpp-refs PASS 256 vectors, 138602 vectors/s including process and I/O, sha256 66061b1c402ef79b983841eafb025d9e9f0da4958d7098538a4244e9b41e44d6
+dot-cpp PASS 257 vectors, 152460 vectors/s including process and I/O, sha256 a6d408400ee6a82c7f72abe6f59b2d7031ebdf9f8f9664f9d95259da7ce3a294
+dot-js PASS 257 vectors, 7720 vectors/s including process and I/O, sha256 a6d408400ee6a82c7f72abe6f59b2d7031ebdf9f8f9664f9d95259da7ce3a294
+dot-cpp-refs PASS 257 vectors, 148606 vectors/s including process and I/O, sha256 a6d408400ee6a82c7f72abe6f59b2d7031ebdf9f8f9664f9d95259da7ce3a294
+precision-js PASS 1 vectors, 45 vectors/s including process and I/O, sha256 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
 ```
