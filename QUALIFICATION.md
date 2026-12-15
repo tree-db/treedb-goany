@@ -30,8 +30,9 @@ a Go program importing the full original treedb.dev/engine/page package.
 Ordinary program controls separately extract appendEscaped from the original
 MVCC codec and copy the scalar dot product from internal/vectorops. Each
 control is compared with Go compiled from the same fixture. They cover the
-256 possible interior key bytes on C++ and JavaScript, 129 dot lengths on C++
-and a float32 cancellation in JavaScript. The C++ dot control uses integer-valued
+256 possible interior key bytes on C++ and JavaScript, all 129 equal lengths
+from 0 through 128 plus 128 unequal length pairs on C++, and a float32
+cancellation in JavaScript. Each dot case prints both input lengths followed by its result. The C++ dot control uses integer-valued
 inputs and disables multiply-add contraction. These cases do not establish
 general numerical or storage compatibility.
 

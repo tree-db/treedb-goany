@@ -108,19 +108,36 @@ for i:=0;i<256;i++ {
  fmt.Println(len(buf))
  for j:=0;j<len(buf);j++ { fmt.Println(int(buf[j])) }
 }"""),
-    "dot": (129, ("cpp",), """
+    "dot": (257, ("cpp",), """
 for n:=0;n<129;n++ {
  a:=make([]float32,n)
- b:=make([]float32,128-n)
+ b:=make([]float32,n)
  for i:=0;i<len(a);i++ { a[i]=float32(i%23-11) }
  for j:=0;j<len(b);j++ { b[j]=float32(j%11-7) }
+ fmt.Println(len(a))
+ fmt.Println(len(b))
  fmt.Println(int(vectorops.DotFloat32Scalar(a,b)))
+ if n!=64 {
+  unequal:=make([]float32,128-n)
+  for j:=0;j<len(unequal);j++ { unequal[j]=float32(j%11-7) }
+  fmt.Println(len(a))
+  fmt.Println(len(unequal))
+  fmt.Println(int(vectorops.DotFloat32Scalar(a,unequal)))
+ }
 }"""),
     "precision": (1, ("js",), """
 a:=[]float32{16777216,1,-16777216}
 b:=[]float32{1,1,1}
 fmt.Println(int(vectorops.DotFloat32Scalar(a,b)))"""),
 }
+
+
+def verify_dot_lengths(output):
+    rows = output.splitlines()
+    lengths = set(zip(map(int, rows[::3]), map(int, rows[1::3])))
+    required = {(n, n) for n in range(129)} | {(n, 128-n) for n in range(129)}
+    if lengths != required or len(rows) != 3 * len(required):
+        raise ValueError("dot oracle must cover all equal and unequal length pairs")
 
 
 def controls(work, tree, tool, fork):
@@ -139,6 +156,8 @@ def controls(work, tree, tool, fork):
         (src / "main.go").write_text("package main\nimport (" + imports +
                                      ")\nfunc main(){\n" + body + "\n}\n")
         expected = run(src, "go", "run", ".")
+        if name == "dot":
+            verify_dot_lengths(expected)
         if name == "precision":
             verify("cancellation oracle", b"0\n", expected)
         for backend in backends:
