@@ -67,7 +67,11 @@ call. The second must return the same result. Each measured call processes
 524,299 inputs. The incomplete final period makes the checksum sensitive to
 the seed. Escape includes key construction and reading each output byte.
 Dot initializes both vectors from the runtime seed. Every row replaces one
-element of each at rotating positions. These updates and the reduction are
+element of each at rotating positions. The first operand also adds the
+traversal number so revisiting a position changes its value. In the
+[previous version](https://github.com/tree-db/treedb-goany/blob/4378a0d/reports/performance.md)
+that operand became constant after one traversal. Compare dot timings only
+within the same driver version. These updates and the reduction are
 timed together. The small integers keep products, dot sums and the final
 checksum exact in the common numeric range. The earlier
 [fixed-position control](https://github.com/tree-db/treedb-goany/blob/04dc9d0/reports/performance.md)
