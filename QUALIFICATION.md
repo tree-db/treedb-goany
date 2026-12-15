@@ -1,0 +1,38 @@
+# Native qualification
+
+Run `bash scripts/qualify.sh` from this repository. Use Linux with Git, tar,
+Python 3.10+, Go 1.26.3, Make, a C++20 toolchain (g++), stable rustc and Node
+22. This builds Goany with CGO for AStyle. The Go references run with CGO
+disabled. Missing tools, generation or compilation errors, output drift and
+differential mismatches fail the command.
+
+The run uses the full Git IDs in [the manifest](manifests/revisions.txt).
+It fetches those commits from GitHub into temporary repositories, verifies
+their identities and stages Git archives. To use local mirrors, set
+`GOANY_SRC` and `TREEDB_SRC` to absolute paths of Git repositories containing
+those commits. No inputs are read from the mirrors' working files.
+
+## What passes mean
+
+The native library test copies engine/page/value_log.go and value_ptr_flags.go
+verbatim alongside the exact ValuePtr declaration from page.go. It exports six
+functions into a C++17 header and a Rust library. Each backend must reproduce
+its source bytes twice. Independent clients process the same input stream as
+a Go program importing the full original treedb.dev/engine/page package.
+
+- 256 file IDs include zero, the marker boundary and all bits set. Compare the
+  marked value, both marker tests and the stripped segment ID.
+- 1,024 grouped pointer cases cross every sub-index with 0, 1, 65,535 and
+  8,388,607. Compare the encoded word, recovered length and recovered index.
+
+Ordinary program controls separately extract appendEscaped from the original
+MVCC codec and copy the scalar dot product from internal/vectorops. Each
+control is compared with Go compiled from the same fixture. They cover the
+256 possible interior key bytes on C++ and JavaScript, 129 dot lengths on C++
+and a float32 cancellation in JavaScript. The C++ dot control uses integer-valued
+inputs and disables multiply-add contraction. These cases do not establish
+general numerical or storage compatibility.
+
+Each rate is one invocation including process startup, formatting and pipes.
+This is a smoke measurement. No cross-runtime allocator instrumentation or
+prior library baseline exists. Reported rates cannot establish a speedup.
