@@ -40,11 +40,8 @@ func directReasons(dir string, d declaration) []Reason {
 				add(channel, n.OpPos, "channel receive")
 			}
 		case *ast.RangeStmt:
-			typ := d.pkg.TypesInfo.TypeOf(n.X)
-			if typ != nil {
-				if _, ok := typ.Underlying().(*types.Chan); ok {
-					add(channel, n.For, "range over channel")
-				}
+			if _, ok := rangeOperand(d.pkg.TypesInfo.TypeOf(n.X)).(*types.Chan); ok {
+				add(channel, n.For, "range over channel")
 			}
 		case *ast.GoStmt:
 			add(goroutine, n.Go, "goroutine statement")

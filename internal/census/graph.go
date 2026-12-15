@@ -102,10 +102,8 @@ func invocation(info *types.Info, node ast.Node) ast.Expr {
 		}
 	case *ast.RangeStmt:
 		// A range-over-function iterator is an implicit call.
-		if typ := info.TypeOf(n.X); typ != nil {
-			if _, ok := typ.Underlying().(*types.Signature); ok {
-				return n.X
-			}
+		if _, ok := rangeOperand(info.TypeOf(n.X)).(*types.Signature); ok {
+			return n.X
 		}
 	}
 	return nil

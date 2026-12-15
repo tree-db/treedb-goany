@@ -134,3 +134,27 @@ func Generic[T any]() { Hit() }
 		t.Fatal("repeated scorecard did not serialize identically")
 	}
 }
+
+func TestGenericRangeOperations(t *testing.T) {
+	dir := writeFixture(t, map[string]string{"fixture.go": `package fixture
+type Channel interface { ~chan int | ~<-chan int }
+func Drain[C Channel](ch C) { for range ch {} }
+type Input chan int; func Caller(c Input) { Drain(c) }
+func Iterate[F ~func(func(int) bool)](f F) { for range f {} }
+func Run(f func(func(int) bool)) { Iterate(f) }
+type SliceConstraint interface{~[]int | ~chan int; ~[]int}; func Slice[S SliceConstraint](s S) { for range s {} }
+`})
+	a, err := Analyze(context.Background(), dir, "engine", "compiler")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, class := range map[string]string{"Drain": channel, "Caller": channel, "Iterate": dynamicCall, "Run": dynamicCall, "Slice": ""} {
+		got, err := a.Explain("example.org/fixture." + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.CallGraphEligible != (class == "") || (class != "" && (len(got.Witnesses) != 1 || got.Witnesses[0].Class != class)) {
+			t.Errorf("%s: %#v", name, got)
+		}
+	}
+}
