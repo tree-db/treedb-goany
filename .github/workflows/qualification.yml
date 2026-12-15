@@ -23,4 +23,4 @@ jobs:
         with:
           node-version: 22
       - run: rustc --version && g++ --version
-      - run: bash scripts/qualify.sh
+      - run: bash scripts/qualify.sh --bench smoke

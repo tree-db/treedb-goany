@@ -6,4 +6,4 @@ for tool in python3 git tar make go g++ rustc node; do
   command -v "$tool" >/dev/null || { echo "Missing required tool $tool" >&2; exit 1; }
 done
 python3 -m unittest discover -s scripts
-exec python3 scripts/qualify.py
+exec python3 scripts/qualify.py "$@"

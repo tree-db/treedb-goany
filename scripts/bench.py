@@ -1,0 +1,97 @@
+"""Checked, paired single-thread measurements for the pinned qualification."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+from statistics import median
+import time
+
+HERE = Path(__file__).resolve().parent
+PERF = HERE / "perf"
+
+
+def checked(samples, seen):
+    checksums = {pair[0] for pair in samples.values()}
+    if len(checksums) != 1 or not all(a > 0 and b > 0 for a, b in samples.values()):
+        raise ValueError(f"invalid measurement or divergent checksums: {samples}")
+    checksum = checksums.pop()
+    if checksum in seen:
+        raise ValueError("checksum did not respond to seed")
+    seen.add(checksum)
+    return checksum
+
+
+def trials(run, work, mode, cmds, rows, count):
+    raw, seen = [], set()
+    names = list(cmds)
+    for i in range(count + 1):
+        seed = (0x913db37 + i * 0x9e3779b1) & 0xffffffff
+        offset = i % len(names)
+        samples = {}
+        for name in names[offset:] + names[:offset]:
+            result = run(work, *cmds[name], data=f"{mode} {seed} {rows}\n".encode())
+            checksum, ns = map(int, result.split())
+            samples[name] = (checksum, ns)
+        checksum = checked(samples, seen)
+        if i:
+            raw.append(dict(seed=seed, checksum=checksum, ns={k: v[1] for k, v in samples.items()}))
+    summary = {}
+    for name in names:
+        costs = [s["ns"][name] / rows for s in raw]
+        ratios = [s["ns"][name] / s["ns"]["go"] for s in raw]
+        summary[name] = [round(x, 4) for x in (min(costs), median(costs), max(costs), median(ratios))]
+    print(mode, summary, flush=True)
+    return dict(rows=rows, samples=raw, summary=summary)
+
+
+def generation(run, work, tool, exports, count):
+    result = {}
+    stage = work / "selected"
+    (stage / "bench.go").write_text("package page\nfunc Bridge(x uint32) uint32 { return helper(x) }\n"
+                                    "func helper(x uint32) uint32 { return x ^ 1 }\n")
+    (work / "binding.json").write_text(
+        '[{"go":"helper","native":"native_helper","params":["uint32"],"result":"uint32"}]')
+    for backend, ext in (("cpp", "hpp"), ("rust", "rs")):
+        for name, roots, flags in (("page", exports, ()), ("plain", "Bridge", ()),
+                                   ("bound", "Bridge", ("-bindings", "binding.json"))):
+            ns = []
+            reference = None
+            for _ in range(count + 1):
+                start = time.perf_counter_ns()
+                run(work, tool, "-source", stage, "-library", "-exports", roots,
+                    "-backend", backend, "-output", work / "measured", *flags)
+                elapsed = time.perf_counter_ns() - start
+                data = (work / f"measured.{ext}").read_bytes()
+                if not data or reference is not None and data != reference:
+                    raise ValueError("unstable generation")
+                if name == "page" and data != (work / f"page.{ext}").read_bytes():
+                    raise ValueError("unselected declarations altered export")
+                if name == "bound" and b"native_helper" not in data:
+                    raise ValueError("missing binding")
+                reference = data
+                ns.append(elapsed)
+            result[f"{backend}-{name}"] = dict(ns=ns[1:], bytes=len(data),
+                                               sha256=hashlib.sha256(data).hexdigest())
+    return result
+
+
+def benchmark(run, work, tree, tool, exports, full, pins):
+    count = 9 if full else 1
+    rows = 1 << (24 if full else 16)
+    shutil.copyfile(PERF / "page.go.txt", work / "bench.go")
+    run(tree, "go", "build", "-mod=readonly", "-o", work / "bench-go", work / "bench.go")
+    run(work, "g++", "-std=c++17", "-O3", "-I.", PERF / "page.cpp", "-o", "bench-cpp")
+    run(work, "rustc", "--edition=2021", "-O", "--extern", "page=libpage.rlib",
+        PERF / "page.rs", "--crate-name", "caller", "-o", "bench-rust")
+    cmds = {lang: ["./bench-" + lang] for lang in ("go", "cpp", "rust")}
+    report = dict(pins=pins, host=platform.machine(), affinity=sorted(os.sched_getaffinity(0)),
+                  versions=[run(work, *cmd.split()).decode().splitlines()[0] for cmd in
+                            ("go version", "g++ --version", "rustc --version", "node --version")],
+                  flags={k: os.getenv(k, "") for k in ("GOFLAGS", "GOMAXPROCS", "GOAMD64")},
+                  binary_bytes={k: (work / v[0]).stat().st_size for k, v in cmds.items()})
+    report["generation"] = generation(run, work, tool, exports, count)
+    report["workloads"] = {mode: trials(run, work, mode, cmds, rows, count)
+                           for mode in ("id", "ptr", "both")}
+    print("BENCH", json.dumps(report), flush=True)

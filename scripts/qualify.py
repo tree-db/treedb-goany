@@ -1,4 +1,5 @@
 """Compare independently compiled native clients with the pinned Go implementation."""
+import argparse
 import hashlib
 import os
 from pathlib import Path
@@ -174,6 +175,9 @@ def controls(work, tree, tool, fork):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--bench", choices=("smoke", "full"))
+    args = parser.parse_args()
     lines = (HERE.parent / "manifests/revisions.txt").read_text().splitlines()
     pins = dict(line.split() for line in lines)
     if (len(lines) != 2 or set(pins) != {"tree-db/goany", "tree-db/treedb"}
@@ -191,6 +195,10 @@ def main():
         run(fork, "go", "build", "-mod=readonly", "-o", tool, "./cmd", cgo=True)
         libraries(work, tree, tool)
         controls(work, tree, tool, fork)
+        if args.bench:
+            from bench import benchmark
+            benchmark(run, work, tree, tool, EXPORTS, args.bench == "full",
+                      dict(treedb=pins["tree-db/treedb"], goany=compiler))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,37 @@
+package main
+
+import (
+	"fmt"
+	"time"
+	"treedb.dev/engine/page"
+)
+
+func main() {
+	var mode string
+	var seed, rows uint32
+	if _, err := fmt.Scan(&mode, &seed, &rows); err != nil {
+		panic(err)
+	}
+	ids, ptrs := mode != "ptr", mode != "id"
+	var sum uint64
+	start := time.Now()
+	for i := uint32(0); i < rows; i++ {
+		x := i*2654435761 + seed
+		if ids {
+			y := page.ValueLogFileID(x)
+			sum += uint64(y) + uint64(page.ValueLogSegmentID(y))
+			if page.IsValueLogFileID(x) {
+				sum++
+			}
+		}
+		if ptrs {
+			encoded := page.ValuePtrMarkGrouped((x>>3)&0x7fffff, uint8(x>>24))
+			v := page.ValuePtr{Length: x}
+			if i&1 != 0 {
+				v.Length = encoded
+			}
+			sum += uint64(encoded) + uint64(page.ValuePtrRecordLength(v)) + uint64(page.ValuePtrSubIndex(v))
+		}
+	}
+	fmt.Println(sum, time.Since(start).Nanoseconds())
+}
