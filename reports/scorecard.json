@@ -1,0 +1,5096 @@
+{
+  "schema_version": 1,
+  "analysis": "static-typed-call-graph-estimate",
+  "engine_revision": "b2d155005926a0b7b86ed82b3ad0f44ee91e1318",
+  "compiler_revision": "465a93b00fe1aebee718f09a09c3aec3cf6f8e08",
+  "build": {
+    "goos": "linux",
+    "goarch": "amd64",
+    "goamd64": "v1",
+    "cgo_enabled": false,
+    "build_tags": [],
+    "pattern": "./...",
+    "go_version": "go1.26.3",
+    "tests": false,
+    "module": "treedb.dev",
+    "package_count": 110
+  },
+  "declared_functions": 36041,
+  "direct_eligible_functions": 33856,
+  "call_graph_eligible_functions": 7299,
+  "native_boundary_functions": 28548,
+  "external_targets": [
+    {
+      "symbol": "archive/tar.NewReader",
+      "call_sites": 4
+    },
+    {
+      "symbol": "archive/tar.NewWriter",
+      "call_sites": 3
+    },
+    {
+      "symbol": "archive/tar.Reader.Next",
+      "call_sites": 5
+    },
+    {
+      "symbol": "archive/tar.Writer.Close",
+      "call_sites": 7
+    },
+    {
+      "symbol": "archive/tar.Writer.Write",
+      "call_sites": 3
+    },
+    {
+      "symbol": "archive/tar.Writer.WriteHeader",
+      "call_sites": 9
+    },
+    {
+      "symbol": "bufio.NewReader",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bufio.NewReaderSize",
+      "call_sites": 17
+    },
+    {
+      "symbol": "bufio.NewScanner",
+      "call_sites": 5
+    },
+    {
+      "symbol": "bufio.NewWriterSize",
+      "call_sites": 13
+    },
+    {
+      "symbol": "bufio.Reader.Buffered",
+      "call_sites": 7
+    },
+    {
+      "symbol": "bufio.Reader.Discard",
+      "call_sites": 7
+    },
+    {
+      "symbol": "bufio.Reader.Peek",
+      "call_sites": 9
+    },
+    {
+      "symbol": "bufio.Reader.Read",
+      "call_sites": 2
+    },
+    {
+      "symbol": "bufio.Reader.ReadBytes",
+      "call_sites": 2
+    },
+    {
+      "symbol": "bufio.Reader.ReadSlice",
+      "call_sites": 3
+    },
+    {
+      "symbol": "bufio.Reader.Reset",
+      "call_sites": 12
+    },
+    {
+      "symbol": "bufio.Reader.Size",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bufio.Scanner.Bytes",
+      "call_sites": 2
+    },
+    {
+      "symbol": "bufio.Scanner.Err",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bufio.Scanner.Scan",
+      "call_sites": 5
+    },
+    {
+      "symbol": "bufio.Scanner.Text",
+      "call_sites": 4
+    },
+    {
+      "symbol": "bufio.Writer.Buffered",
+      "call_sites": 7
+    },
+    {
+      "symbol": "bufio.Writer.Flush",
+      "call_sites": 24
+    },
+    {
+      "symbol": "bufio.Writer.Reset",
+      "call_sites": 5
+    },
+    {
+      "symbol": "bufio.Writer.Size",
+      "call_sites": 5
+    },
+    {
+      "symbol": "bufio.Writer.Write",
+      "call_sites": 35
+    },
+    {
+      "symbol": "bufio.Writer.WriteByte",
+      "call_sites": 3
+    },
+    {
+      "symbol": "bytes.Buffer.Bytes",
+      "call_sites": 46
+    },
+    {
+      "symbol": "bytes.Buffer.Grow",
+      "call_sites": 6
+    },
+    {
+      "symbol": "bytes.Buffer.Len",
+      "call_sites": 13
+    },
+    {
+      "symbol": "bytes.Buffer.Next",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bytes.Buffer.ReadFrom",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bytes.Buffer.Reset",
+      "call_sites": 2
+    },
+    {
+      "symbol": "bytes.Buffer.String",
+      "call_sites": 4
+    },
+    {
+      "symbol": "bytes.Buffer.Write",
+      "call_sites": 46
+    },
+    {
+      "symbol": "bytes.Buffer.WriteByte",
+      "call_sites": 25
+    },
+    {
+      "symbol": "bytes.Buffer.WriteString",
+      "call_sites": 28
+    },
+    {
+      "symbol": "bytes.Clone",
+      "call_sites": 558
+    },
+    {
+      "symbol": "bytes.Compare",
+      "call_sites": 714
+    },
+    {
+      "symbol": "bytes.Contains",
+      "call_sites": 28
+    },
+    {
+      "symbol": "bytes.ContainsAny",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bytes.Count",
+      "call_sites": 6
+    },
+    {
+      "symbol": "bytes.Equal",
+      "call_sites": 750
+    },
+    {
+      "symbol": "bytes.Fields",
+      "call_sites": 2
+    },
+    {
+      "symbol": "bytes.FieldsSeq",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bytes.HasPrefix",
+      "call_sites": 290
+    },
+    {
+      "symbol": "bytes.HasSuffix",
+      "call_sites": 2
+    },
+    {
+      "symbol": "bytes.Index",
+      "call_sites": 11
+    },
+    {
+      "symbol": "bytes.IndexAny",
+      "call_sites": 2
+    },
+    {
+      "symbol": "bytes.IndexByte",
+      "call_sites": 92
+    },
+    {
+      "symbol": "bytes.NewBuffer",
+      "call_sites": 9
+    },
+    {
+      "symbol": "bytes.NewReader",
+      "call_sites": 103
+    },
+    {
+      "symbol": "bytes.Reader.Len",
+      "call_sites": 6
+    },
+    {
+      "symbol": "bytes.Reader.Read",
+      "call_sites": 3
+    },
+    {
+      "symbol": "bytes.Reader.Reset",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bytes.ToLower",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bytes.ToUpper",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bytes.TrimRight",
+      "call_sites": 1
+    },
+    {
+      "symbol": "bytes.TrimSpace",
+      "call_sites": 64
+    },
+    {
+      "symbol": "bytes.TrimSuffix",
+      "call_sites": 1
+    },
+    {
+      "symbol": "cmp.Compare",
+      "call_sites": 41
+    },
+    {
+      "symbol": "compress/gzip.NewWriter",
+      "call_sites": 2
+    },
+    {
+      "symbol": "compress/gzip.Writer.Close",
+      "call_sites": 2
+    },
+    {
+      "symbol": "compress/gzip.Writer.Write",
+      "call_sites": 2
+    },
+    {
+      "symbol": "compress/zlib.NewReader",
+      "call_sites": 2
+    },
+    {
+      "symbol": "compress/zlib.Writer.Close",
+      "call_sites": 3
+    },
+    {
+      "symbol": "compress/zlib.Writer.Reset",
+      "call_sites": 5
+    },
+    {
+      "symbol": "compress/zlib.Writer.Write",
+      "call_sites": 2
+    },
+    {
+      "symbol": "container/heap.Fix",
+      "call_sites": 4
+    },
+    {
+      "symbol": "container/heap.Init",
+      "call_sites": 2
+    },
+    {
+      "symbol": "container/heap.Pop",
+      "call_sites": 6
+    },
+    {
+      "symbol": "container/heap.Push",
+      "call_sites": 18
+    },
+    {
+      "symbol": "container/list.Element.Prev",
+      "call_sites": 2
+    },
+    {
+      "symbol": "container/list.List.Back",
+      "call_sites": 7
+    },
+    {
+      "symbol": "container/list.List.Front",
+      "call_sites": 4
+    },
+    {
+      "symbol": "container/list.List.Init",
+      "call_sites": 2
+    },
+    {
+      "symbol": "container/list.List.Len",
+      "call_sites": 2
+    },
+    {
+      "symbol": "container/list.List.MoveToFront",
+      "call_sites": 17
+    },
+    {
+      "symbol": "container/list.List.PushFront",
+      "call_sites": 9
+    },
+    {
+      "symbol": "container/list.List.Remove",
+      "call_sites": 11
+    },
+    {
+      "symbol": "container/list.New",
+      "call_sites": 4
+    },
+    {
+      "symbol": "context.AfterFunc",
+      "call_sites": 19
+    },
+    {
+      "symbol": "context.Background",
+      "call_sites": 868
+    },
+    {
+      "symbol": "context.Cause",
+      "call_sites": 1
+    },
+    {
+      "symbol": "context.TODO",
+      "call_sites": 2
+    },
+    {
+      "symbol": "context.WithCancel",
+      "call_sites": 70
+    },
+    {
+      "symbol": "context.WithCancelCause",
+      "call_sites": 3
+    },
+    {
+      "symbol": "context.WithDeadline",
+      "call_sites": 16
+    },
+    {
+      "symbol": "context.WithTimeout",
+      "call_sites": 65
+    },
+    {
+      "symbol": "context.WithValue",
+      "call_sites": 11
+    },
+    {
+      "symbol": "context.WithoutCancel",
+      "call_sites": 20
+    },
+    {
+      "symbol": "crypto/aes.NewCipher",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/cipher.NewGCM",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/hmac.Equal",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/hmac.New",
+      "call_sites": 3
+    },
+    {
+      "symbol": "crypto/md5.Sum",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/rand.Read",
+      "call_sites": 30
+    },
+    {
+      "symbol": "crypto/rand.Text",
+      "call_sites": 2
+    },
+    {
+      "symbol": "crypto/sha256.New",
+      "call_sites": 85
+    },
+    {
+      "symbol": "crypto/sha256.Sum256",
+      "call_sites": 202
+    },
+    {
+      "symbol": "crypto/subtle.ConstantTimeCompare",
+      "call_sites": 4
+    },
+    {
+      "symbol": "crypto/subtle.ConstantTimeSelect",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/tls.Client",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/tls.Config.Clone",
+      "call_sites": 2
+    },
+    {
+      "symbol": "crypto/tls.Conn.HandshakeContext",
+      "call_sites": 3
+    },
+    {
+      "symbol": "crypto/tls.Conn.Read",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/tls.Conn.Write",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/tls.LoadX509KeyPair",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/tls.Server",
+      "call_sites": 2
+    },
+    {
+      "symbol": "crypto/tls.X509KeyPair",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/x509.CertPool.AddCert",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/x509.CertPool.AppendCertsFromPEM",
+      "call_sites": 2
+    },
+    {
+      "symbol": "crypto/x509.Certificate.Verify",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/x509.Certificate.VerifyHostname",
+      "call_sites": 1
+    },
+    {
+      "symbol": "crypto/x509.NewCertPool",
+      "call_sites": 3
+    },
+    {
+      "symbol": "crypto/x509.ParseCertificate",
+      "call_sites": 3
+    },
+    {
+      "symbol": "database/sql.Conn.BeginTx",
+      "call_sites": 6
+    },
+    {
+      "symbol": "database/sql.Conn.Close",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.Conn.ExecContext",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.Conn.PrepareContext",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.Conn.QueryContext",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.Conn.Raw",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.DB.Close",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.DB.Conn",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.OpenDB",
+      "call_sites": 2
+    },
+    {
+      "symbol": "database/sql.Register",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.Rows.Close",
+      "call_sites": 2
+    },
+    {
+      "symbol": "database/sql.Rows.Columns",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.Rows.Err",
+      "call_sites": 2
+    },
+    {
+      "symbol": "database/sql.Rows.Next",
+      "call_sites": 2
+    },
+    {
+      "symbol": "database/sql.Rows.Scan",
+      "call_sites": 2
+    },
+    {
+      "symbol": "database/sql.Stmt.Close",
+      "call_sites": 6
+    },
+    {
+      "symbol": "database/sql.Stmt.ExecContext",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.Stmt.QueryContext",
+      "call_sites": 1
+    },
+    {
+      "symbol": "database/sql.Tx.Commit",
+      "call_sites": 2
+    },
+    {
+      "symbol": "database/sql.Tx.ExecContext",
+      "call_sites": 7
+    },
+    {
+      "symbol": "database/sql.Tx.QueryContext",
+      "call_sites": 2
+    },
+    {
+      "symbol": "database/sql.Tx.Rollback",
+      "call_sites": 5
+    },
+    {
+      "symbol": "encoding/base64.Encoding.AppendDecode",
+      "call_sites": 1
+    },
+    {
+      "symbol": "encoding/base64.Encoding.AppendEncode",
+      "call_sites": 2
+    },
+    {
+      "symbol": "encoding/base64.Encoding.Decode",
+      "call_sites": 5
+    },
+    {
+      "symbol": "encoding/base64.Encoding.DecodeString",
+      "call_sites": 13
+    },
+    {
+      "symbol": "encoding/base64.Encoding.DecodedLen",
+      "call_sites": 5
+    },
+    {
+      "symbol": "encoding/base64.Encoding.Encode",
+      "call_sites": 2
+    },
+    {
+      "symbol": "encoding/base64.Encoding.EncodeToString",
+      "call_sites": 6
+    },
+    {
+      "symbol": "encoding/base64.Encoding.EncodedLen",
+      "call_sites": 2
+    },
+    {
+      "symbol": "encoding/binary.AppendUvarint",
+      "call_sites": 285
+    },
+    {
+      "symbol": "encoding/binary.AppendVarint",
+      "call_sites": 23
+    },
+    {
+      "symbol": "encoding/binary.PutUvarint",
+      "call_sites": 59
+    },
+    {
+      "symbol": "encoding/binary.PutVarint",
+      "call_sites": 2
+    },
+    {
+      "symbol": "encoding/binary.Read",
+      "call_sites": 6
+    },
+    {
+      "symbol": "encoding/binary.ReadUvarint",
+      "call_sites": 7
+    },
+    {
+      "symbol": "encoding/binary.Uvarint",
+      "call_sites": 140
+    },
+    {
+      "symbol": "encoding/binary.Varint",
+      "call_sites": 4
+    },
+    {
+      "symbol": "encoding/binary.Write",
+      "call_sites": 22
+    },
+    {
+      "symbol": "encoding/binary.bigEndian.AppendUint16",
+      "call_sites": 19
+    },
+    {
+      "symbol": "encoding/binary.bigEndian.AppendUint32",
+      "call_sites": 27
+    },
+    {
+      "symbol": "encoding/binary.bigEndian.AppendUint64",
+      "call_sites": 17
+    },
+    {
+      "symbol": "encoding/binary.bigEndian.PutUint16",
+      "call_sites": 12
+    },
+    {
+      "symbol": "encoding/binary.bigEndian.PutUint32",
+      "call_sites": 59
+    },
+    {
+      "symbol": "encoding/binary.bigEndian.PutUint64",
+      "call_sites": 160
+    },
+    {
+      "symbol": "encoding/binary.bigEndian.Uint16",
+      "call_sites": 40
+    },
+    {
+      "symbol": "encoding/binary.bigEndian.Uint32",
+      "call_sites": 71
+    },
+    {
+      "symbol": "encoding/binary.bigEndian.Uint64",
+      "call_sites": 193
+    },
+    {
+      "symbol": "encoding/binary.littleEndian.AppendUint16",
+      "call_sites": 15
+    },
+    {
+      "symbol": "encoding/binary.littleEndian.AppendUint32",
+      "call_sites": 67
+    },
+    {
+      "symbol": "encoding/binary.littleEndian.AppendUint64",
+      "call_sites": 59
+    },
+    {
+      "symbol": "encoding/binary.littleEndian.PutUint16",
+      "call_sites": 183
+    },
+    {
+      "symbol": "encoding/binary.littleEndian.PutUint32",
+      "call_sites": 497
+    },
+    {
+      "symbol": "encoding/binary.littleEndian.PutUint64",
+      "call_sites": 627
+    },
+    {
+      "symbol": "encoding/binary.littleEndian.Uint16",
+      "call_sites": 321
+    },
+    {
+      "symbol": "encoding/binary.littleEndian.Uint32",
+      "call_sites": 721
+    },
+    {
+      "symbol": "encoding/binary.littleEndian.Uint64",
+      "call_sites": 771
+    },
+    {
+      "symbol": "encoding/hex.Decode",
+      "call_sites": 5
+    },
+    {
+      "symbol": "encoding/hex.DecodeString",
+      "call_sites": 38
+    },
+    {
+      "symbol": "encoding/hex.DecodedLen",
+      "call_sites": 3
+    },
+    {
+      "symbol": "encoding/hex.Encode",
+      "call_sites": 13
+    },
+    {
+      "symbol": "encoding/hex.EncodeToString",
+      "call_sites": 136
+    },
+    {
+      "symbol": "encoding/hex.EncodedLen",
+      "call_sites": 2
+    },
+    {
+      "symbol": "encoding/json.Compact",
+      "call_sites": 3
+    },
+    {
+      "symbol": "encoding/json.Decoder.Decode",
+      "call_sites": 130
+    },
+    {
+      "symbol": "encoding/json.Decoder.DisallowUnknownFields",
+      "call_sites": 43
+    },
+    {
+      "symbol": "encoding/json.Decoder.InputOffset",
+      "call_sites": 2
+    },
+    {
+      "symbol": "encoding/json.Decoder.More",
+      "call_sites": 16
+    },
+    {
+      "symbol": "encoding/json.Decoder.Token",
+      "call_sites": 41
+    },
+    {
+      "symbol": "encoding/json.Decoder.UseNumber",
+      "call_sites": 51
+    },
+    {
+      "symbol": "encoding/json.Encoder.Encode",
+      "call_sites": 26
+    },
+    {
+      "symbol": "encoding/json.Encoder.SetEscapeHTML",
+      "call_sites": 2
+    },
+    {
+      "symbol": "encoding/json.Encoder.SetIndent",
+      "call_sites": 7
+    },
+    {
+      "symbol": "encoding/json.Marshal",
+      "call_sites": 217
+    },
+    {
+      "symbol": "encoding/json.MarshalIndent",
+      "call_sites": 19
+    },
+    {
+      "symbol": "encoding/json.NewDecoder",
+      "call_sites": 96
+    },
+    {
+      "symbol": "encoding/json.NewEncoder",
+      "call_sites": 18
+    },
+    {
+      "symbol": "encoding/json.Number.Float64",
+      "call_sites": 18
+    },
+    {
+      "symbol": "encoding/json.Number.Int64",
+      "call_sites": 13
+    },
+    {
+      "symbol": "encoding/json.Number.String",
+      "call_sites": 31
+    },
+    {
+      "symbol": "encoding/json.Unmarshal",
+      "call_sites": 169
+    },
+    {
+      "symbol": "encoding/json.Valid",
+      "call_sites": 41
+    },
+    {
+      "symbol": "encoding/xml.Decoder.DecodeElement",
+      "call_sites": 4
+    },
+    {
+      "symbol": "encoding/xml.Decoder.Skip",
+      "call_sites": 1
+    },
+    {
+      "symbol": "encoding/xml.Decoder.Token",
+      "call_sites": 3
+    },
+    {
+      "symbol": "encoding/xml.NewDecoder",
+      "call_sites": 1
+    },
+    {
+      "symbol": "encoding/xml.Unmarshal",
+      "call_sites": 2
+    },
+    {
+      "symbol": "errors.As",
+      "call_sites": 145
+    },
+    {
+      "symbol": "errors.Is",
+      "call_sites": 1982
+    },
+    {
+      "symbol": "errors.Join",
+      "call_sites": 2574
+    },
+    {
+      "symbol": "errors.New",
+      "call_sites": 4894
+    },
+    {
+      "symbol": "errors.Unwrap",
+      "call_sites": 2
+    },
+    {
+      "symbol": "expvar.Publish",
+      "call_sites": 1
+    },
+    {
+      "symbol": "flag.Bool",
+      "call_sites": 8
+    },
+    {
+      "symbol": "flag.BoolVar",
+      "call_sites": 2
+    },
+    {
+      "symbol": "flag.DurationVar",
+      "call_sites": 1
+    },
+    {
+      "symbol": "flag.FlagSet.Arg",
+      "call_sites": 1
+    },
+    {
+      "symbol": "flag.FlagSet.Args",
+      "call_sites": 1
+    },
+    {
+      "symbol": "flag.FlagSet.Bool",
+      "call_sites": 75
+    },
+    {
+      "symbol": "flag.FlagSet.Duration",
+      "call_sites": 6
+    },
+    {
+      "symbol": "flag.FlagSet.Float64",
+      "call_sites": 1
+    },
+    {
+      "symbol": "flag.FlagSet.Int",
+      "call_sites": 41
+    },
+    {
+      "symbol": "flag.FlagSet.Int64",
+      "call_sites": 11
+    },
+    {
+      "symbol": "flag.FlagSet.NArg",
+      "call_sites": 3
+    },
+    {
+      "symbol": "flag.FlagSet.Parse",
+      "call_sites": 33
+    },
+    {
+      "symbol": "flag.FlagSet.SetOutput",
+      "call_sites": 3
+    },
+    {
+      "symbol": "flag.FlagSet.String",
+      "call_sites": 71
+    },
+    {
+      "symbol": "flag.FlagSet.StringVar",
+      "call_sites": 4
+    },
+    {
+      "symbol": "flag.FlagSet.Uint64",
+      "call_sites": 3
+    },
+    {
+      "symbol": "flag.FlagSet.Var",
+      "call_sites": 6
+    },
+    {
+      "symbol": "flag.FlagSet.Visit",
+      "call_sites": 1
+    },
+    {
+      "symbol": "flag.Float64",
+      "call_sites": 1
+    },
+    {
+      "symbol": "flag.Int",
+      "call_sites": 8
+    },
+    {
+      "symbol": "flag.NewFlagSet",
+      "call_sites": 33
+    },
+    {
+      "symbol": "flag.Parse",
+      "call_sites": 6
+    },
+    {
+      "symbol": "flag.String",
+      "call_sites": 18
+    },
+    {
+      "symbol": "flag.StringVar",
+      "call_sites": 8
+    },
+    {
+      "symbol": "fmt.Errorf",
+      "call_sites": 18606
+    },
+    {
+      "symbol": "fmt.Fprint",
+      "call_sites": 2
+    },
+    {
+      "symbol": "fmt.Fprintf",
+      "call_sites": 227
+    },
+    {
+      "symbol": "fmt.Fprintln",
+      "call_sites": 13
+    },
+    {
+      "symbol": "fmt.Print",
+      "call_sites": 5
+    },
+    {
+      "symbol": "fmt.Printf",
+      "call_sites": 74
+    },
+    {
+      "symbol": "fmt.Println",
+      "call_sites": 18
+    },
+    {
+      "symbol": "fmt.Sprint",
+      "call_sites": 16
+    },
+    {
+      "symbol": "fmt.Sprintf",
+      "call_sites": 3594
+    },
+    {
+      "symbol": "fmt.Sscanf",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.ArrayEach",
+      "call_sites": 27
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.Get",
+      "call_sites": 26
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.GetString",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.ObjectEach",
+      "call_sites": 28
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.ParseBoolean",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.ParseFloat",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.ParseInt",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.ParseString",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.Set",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.Unescape",
+      "call_sites": 25
+    },
+    {
+      "symbol": "github.com/buger/jsonparser.ValueType.String",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/cespare/xxhash/v2.Digest.Reset",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/cespare/xxhash/v2.Digest.Sum64",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/cespare/xxhash/v2.Digest.Write",
+      "call_sites": 7
+    },
+    {
+      "symbol": "github.com/cespare/xxhash/v2.Digest.WriteString",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/cespare/xxhash/v2.New",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/cespare/xxhash/v2.Sum64",
+      "call_sites": 40
+    },
+    {
+      "symbol": "github.com/cespare/xxhash/v2.Sum64String",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/hashicorp/go-msgpack/v2/codec.Decoder.Decode",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/hashicorp/go-msgpack/v2/codec.NewDecoderBytes",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.BooleanValue",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.ByteArrayValue",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Column.Columns",
+      "call_sites": 18
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Column.Index",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Column.Leaf",
+      "call_sites": 11
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Column.MaxDefinitionLevel",
+      "call_sites": 16
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Column.MaxRepetitionLevel",
+      "call_sites": 11
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Column.Name",
+      "call_sites": 45
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Column.Repeated",
+      "call_sites": 8
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Column.Type",
+      "call_sites": 8
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.DoubleValue",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.File.NumRows",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.File.Root",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.File.RowGroups",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.FileReadMode",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.FixedLenByteArrayValue",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.FloatValue",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Int32Value",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Int64Value",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Int96Value",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.NewRowGroupRowReader",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.OpenFile",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Release",
+      "call_sites": 7
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.SkipBloomFilters",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.SkipPageIndex",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.Boolean",
+      "call_sites": 7
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.ByteArray",
+      "call_sites": 36
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.Column",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.DefinitionLevel",
+      "call_sites": 24
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.Double",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.Float",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.Int32",
+      "call_sites": 26
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.Int64",
+      "call_sites": 18
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.Int96",
+      "call_sites": 8
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.IsNull",
+      "call_sites": 18
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.RepetitionLevel",
+      "call_sites": 8
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.String",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go.Value.Uint64",
+      "call_sites": 10
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.Boolean",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.ByteArray",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.Double",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.FixedLenByteArray",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.Float",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.Int32",
+      "call_sites": 7
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.Int64",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.Int96",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.Kind",
+      "call_sites": 24
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.Uint32",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/parquet-go/parquet-go/encoding.Values.Uint64",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/pierrec/lz4/v4.CompressBlock",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/pierrec/lz4/v4.CompressBlockBound",
+      "call_sites": 9
+    },
+    {
+      "symbol": "github.com/pierrec/lz4/v4.CompressBlockWithDict",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/pierrec/lz4/v4.Compressor.CompressBlock",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/pierrec/lz4/v4.Compressor.CompressBlockWithDict",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/pierrec/lz4/v4.UncompressBlock",
+      "call_sites": 10
+    },
+    {
+      "symbol": "github.com/pierrec/lz4/v4.UncompressBlockWithDict",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tidwall/btree.Map.Get",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tidwall/btree.Map.Iter",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tidwall/btree.Map.Len",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tidwall/btree.Map.Load",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/tidwall/btree.Map.Set",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/tidwall/btree.MapIter.First",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tidwall/btree.MapIter.Key",
+      "call_sites": 10
+    },
+    {
+      "symbol": "github.com/tidwall/btree.MapIter.Last",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/tidwall/btree.MapIter.Next",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tidwall/btree.MapIter.Prev",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/tidwall/btree.MapIter.Seek",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/tidwall/btree.MapIter.Value",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tidwall/btree.NewMap",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tidwall/gjson.ValidBytes",
+      "call_sites": 11
+    },
+    {
+      "symbol": "github.com/tphakala/simd/f32.DotProduct",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/compress/gzip.NewReader",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/compress/gzip.NewWriter",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/compress/gzip.Reader.Close",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/compress/gzip.Writer.Close",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/compress/s2.Decode",
+      "call_sites": 16
+    },
+    {
+      "symbol": "github.com/tree-db/compress/s2.DecodedLen",
+      "call_sites": 15
+    },
+    {
+      "symbol": "github.com/tree-db/compress/s2.Encode",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/tree-db/compress/s2.EncodeSnappy",
+      "call_sites": 8
+    },
+    {
+      "symbol": "github.com/tree-db/compress/s2.MaxEncodedLen",
+      "call_sites": 15
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.BoundedControlSize",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.BuildDict",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Decoder.Close",
+      "call_sites": 15
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Decoder.CloseStep",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Decoder.DecodeAll",
+      "call_sites": 30
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Decoder.RawResult",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Decoder.Read",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Decoder.Reset",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Decoder.ResetFrameStep",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Decoder.ResetStep",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Decoder.Step",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.DictEncodeWorkspace.EncodeAllWithDict",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Encoder.Close",
+      "call_sites": 26
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Encoder.EncodeAll",
+      "call_sites": 33
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Encoder.EncodeAllParts",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Encoder.MaxEncodedSize",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Encoder.Reset",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Encoder.ResetContentSize",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Encoder.Write",
+      "call_sites": 8
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.Header.Decode",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.NewBoundedReaderWithLimits",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.NewReader",
+      "call_sites": 25
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.NewWriter",
+      "call_sites": 22
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithDecodeAllCapLimit",
+      "call_sites": 16
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithDecoderConcurrency",
+      "call_sites": 21
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithDecoderDicts",
+      "call_sites": 9
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithDecoderLowmem",
+      "call_sites": 4
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithDecoderMaxMemory",
+      "call_sites": 14
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithDecoderMaxWindow",
+      "call_sites": 7
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithDictFastDecode",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithEncoderCRC",
+      "call_sites": 19
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithEncoderConcurrency",
+      "call_sites": 22
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithEncoderDict",
+      "call_sites": 7
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithEncoderLevel",
+      "call_sites": 21
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithLowerEncoderMem",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithNoEntropyCompression",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/compress/zstd.WithWindowSize",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/tree-db/go-crc32-asm.Checksum",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/go-crc32-asm.New",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/go-crc32-asm.NewIEEE",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/go-crc32-asm.Update",
+      "call_sites": 7
+    },
+    {
+      "symbol": "github.com/tree-db/minlz.BlockEncoder.Encode",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/minlz.BlockEncoder.Reset",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/minlz.BlockEncoder.TryEncode",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/minlz.Decode",
+      "call_sites": 15
+    },
+    {
+      "symbol": "github.com/tree-db/minlz.Encode",
+      "call_sites": 7
+    },
+    {
+      "symbol": "github.com/tree-db/minlz.IsMinLZ",
+      "call_sites": 16
+    },
+    {
+      "symbol": "github.com/tree-db/minlz.MaxEncodedLen",
+      "call_sites": 14
+    },
+    {
+      "symbol": "github.com/tree-db/minlz.NewBlockEncoder",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/minlz.TryEncode",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft-boltdb/v2.NewBoltStore",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.BootstrapCluster",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.DefaultConfig",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/tree-db/raft.EncodeConfiguration",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/tree-db/raft.FileSnapshotStore.List",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.HasExistingState",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.InmemTransport.Close",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.InmemTransport.Connect",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/raft.InmemTransport.TimeoutNow",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NetworkTransport.AppendEntries",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NetworkTransport.AppendEntriesPipeline",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NetworkTransport.Close",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NetworkTransport.CloseStreams",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NetworkTransport.Consumer",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NetworkTransport.InstallSnapshot",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NetworkTransport.LocalAddr",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NetworkTransport.RequestPreVote",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NetworkTransport.RequestVote",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NetworkTransport.TimeoutNow",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NewFileSnapshotStore",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NewInmemSnapshotStore",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NewInmemStore",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NewInmemTransport",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NewInmemTransportWithTimeout",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NewNetworkTransport",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NewRaft",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.NewTCPTransport",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.RPC.Respond",
+      "call_sites": 12
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.AddNonvoter",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.AddVoter",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.AppliedIndex",
+      "call_sites": 7
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.Apply",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.Barrier",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.CommitIndex",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.CurrentTerm",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.GetConfiguration",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.InstalledSnapshotBoundary",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.LastIndex",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.LeaderWithID",
+      "call_sites": 5
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.LeadershipTransferToServer",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.RemoveServer",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.Restore",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.Shutdown",
+      "call_sites": 2
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.Snapshot",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.State",
+      "call_sites": 6
+    },
+    {
+      "symbol": "github.com/tree-db/raft.Raft.VerifyLeader",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/tree-db/raft.RaftState.String",
+      "call_sites": 3
+    },
+    {
+      "symbol": "github.com/xdg-go/stringprep.Profile.Prepare",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/zeebo/xxh3.Hash",
+      "call_sites": 66
+    },
+    {
+      "symbol": "github.com/zeebo/xxh3.Hash128",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/zeebo/xxh3.HashSeed",
+      "call_sites": 1
+    },
+    {
+      "symbol": "github.com/zeebo/xxh3.HashString",
+      "call_sites": 8
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Decimal128.BigInt",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Decimal128.GetBytes",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Decimal128.IsInf",
+      "call_sites": 7
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Decimal128.IsNaN",
+      "call_sites": 11
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Decimal128.String",
+      "call_sites": 10
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Encoder.Encode",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Marshal",
+      "call_sites": 17
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.MarshalExtJSON",
+      "call_sites": 10
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.MarshalValue",
+      "call_sites": 13
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.NewDateTimeFromTime",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.NewDecimal128",
+      "call_sites": 5
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.NewEncoder",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.NewExtJSONValueWriter",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.NewObjectID",
+      "call_sites": 6
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.ObjectID.Hex",
+      "call_sites": 5
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.ObjectIDFromHex",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.ParseDecimal128",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Raw.Elements",
+      "call_sites": 85
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Raw.IndexErr",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Raw.Lookup",
+      "call_sites": 140
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Raw.LookupErr",
+      "call_sites": 6
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Raw.Validate",
+      "call_sites": 20
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Raw.Values",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawArray.IndexErr",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawArray.Validate",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawArray.Values",
+      "call_sites": 37
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawElement.Key",
+      "call_sites": 64
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawElement.KeyErr",
+      "call_sites": 44
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawElement.Validate",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawElement.Value",
+      "call_sites": 100
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawElement.ValueErr",
+      "call_sites": 8
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Array",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.ArrayOK",
+      "call_sites": 48
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.AsFloat64OK",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.AsInt64OK",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Binary",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.BinaryOK",
+      "call_sites": 9
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Boolean",
+      "call_sites": 5
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.BooleanOK",
+      "call_sites": 25
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.DateTimeOK",
+      "call_sites": 6
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Decimal128OK",
+      "call_sites": 13
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Document",
+      "call_sites": 9
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.DocumentOK",
+      "call_sites": 82
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Double",
+      "call_sites": 9
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.DoubleOK",
+      "call_sites": 42
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Equal",
+      "call_sites": 8
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Int32",
+      "call_sites": 11
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Int32OK",
+      "call_sites": 42
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Int64",
+      "call_sites": 11
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Int64OK",
+      "call_sites": 37
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.IsNumber",
+      "call_sites": 13
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.IsZero",
+      "call_sites": 113
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.ObjectIDOK",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Regex",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.RegexOK",
+      "call_sites": 5
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.StringValue",
+      "call_sites": 10
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.StringValueOK",
+      "call_sites": 63
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.TimestampOK",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Unmarshal",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.RawValue.Validate",
+      "call_sites": 10
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Type.String",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.Unmarshal",
+      "call_sites": 16
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/bson.UnmarshalExtJSON",
+      "call_sites": 7
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendArrayElement",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendArrayElementStart",
+      "call_sites": 7
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendArrayEnd",
+      "call_sites": 9
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendArrayStart",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendBinary",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendBinaryElement",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendBoolean",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendBooleanElement",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendDateTime",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendDateTimeElement",
+      "call_sites": 5
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendDecimal128",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendDecimal128Element",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendDocumentElement",
+      "call_sites": 12
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendDocumentElementStart",
+      "call_sites": 9
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendDocumentEnd",
+      "call_sites": 37
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendDocumentStart",
+      "call_sites": 27
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendDouble",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendDoubleElement",
+      "call_sites": 18
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendInt32",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendInt32Element",
+      "call_sites": 7
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendInt64",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendInt64Element",
+      "call_sites": 12
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendNullElement",
+      "call_sites": 8
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendObjectID",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendObjectIDElement",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendString",
+      "call_sites": 9
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendStringElement",
+      "call_sites": 8
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendTimestamp",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendTimestampElement",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.AppendValueElement",
+      "call_sites": 35
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Array.IndexErr",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Array.Values",
+      "call_sites": 18
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Document.Elements",
+      "call_sites": 7
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Document.Lookup",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Document.LookupErr",
+      "call_sites": 15
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Document.Validate",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Element.CompareKey",
+      "call_sites": 6
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Element.Key",
+      "call_sites": 16
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Element.KeyBytes",
+      "call_sites": 14
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Element.KeyBytesErr",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Element.KeyErr",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Element.Validate",
+      "call_sites": 11
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Element.Value",
+      "call_sites": 30
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Element.ValueErr",
+      "call_sites": 37
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.NewDocumentLengthError",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.NewInsufficientBytesError",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.ReadBoolean",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.ReadCodeWithScope",
+      "call_sites": 5
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.ReadDocument",
+      "call_sites": 9
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.ReadDouble",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.ReadElement",
+      "call_sites": 61
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.ReadInt32",
+      "call_sites": 7
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.ReadInt64",
+      "call_sites": 7
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.ReadLength",
+      "call_sites": 11
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.ReadString",
+      "call_sites": 3
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.ReadValue",
+      "call_sites": 5
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.Array",
+      "call_sites": 2
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.ArrayOK",
+      "call_sites": 16
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.BinaryOK",
+      "call_sites": 6
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.BooleanOK",
+      "call_sites": 9
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.DateTimeOK",
+      "call_sites": 7
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.Decimal128OK",
+      "call_sites": 8
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.Document",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.DocumentOK",
+      "call_sites": 6
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.DoubleOK",
+      "call_sites": 11
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.Int32OK",
+      "call_sites": 11
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.Int64OK",
+      "call_sites": 11
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.ObjectIDOK",
+      "call_sites": 6
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.RegexOK",
+      "call_sites": 1
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.StringValueOK",
+      "call_sites": 8
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.TimestampOK",
+      "call_sites": 4
+    },
+    {
+      "symbol": "go.mongodb.org/mongo-driver/v2/x/bsonx/bsoncore.Value.Validate",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/crypto/pbkdf2.Key",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Close",
+      "call_sites": 4
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Dup",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Fallocate",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.FcntlInt",
+      "call_sites": 2
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Fdatasync",
+      "call_sites": 4
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Flock",
+      "call_sites": 3
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Fstat",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Fstatfs",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Fsync",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Iovec.SetLen",
+      "call_sites": 3
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Linkat",
+      "call_sites": 3
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Madvise",
+      "call_sites": 5
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Mkdirat",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Mmap",
+      "call_sites": 5
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.MmapPtr",
+      "call_sites": 2
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Msync",
+      "call_sites": 2
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Munmap",
+      "call_sites": 3
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Open",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Openat",
+      "call_sites": 3
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Pwritev",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Pwritev2",
+      "call_sites": 3
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Renameat",
+      "call_sites": 2
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Statfs",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Statx",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.SyncFileRange",
+      "call_sites": 5
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Syscall",
+      "call_sites": 1
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Unlinkat",
+      "call_sites": 2
+    },
+    {
+      "symbol": "golang.org/x/sys/unix.Writev",
+      "call_sites": 1
+    },
+    {
+      "symbol": "hash/fnv.New32a",
+      "call_sites": 1
+    },
+    {
+      "symbol": "hash/fnv.New64a",
+      "call_sites": 8
+    },
+    {
+      "symbol": "hash/maphash.Bytes",
+      "call_sites": 7
+    },
+    {
+      "symbol": "hash/maphash.Hash.SetSeed",
+      "call_sites": 1
+    },
+    {
+      "symbol": "hash/maphash.Hash.Sum64",
+      "call_sites": 1
+    },
+    {
+      "symbol": "hash/maphash.Hash.Write",
+      "call_sites": 1
+    },
+    {
+      "symbol": "hash/maphash.Hash.WriteByte",
+      "call_sites": 3
+    },
+    {
+      "symbol": "hash/maphash.Hash.WriteString",
+      "call_sites": 3
+    },
+    {
+      "symbol": "hash/maphash.MakeSeed",
+      "call_sites": 5
+    },
+    {
+      "symbol": "hash/maphash.String",
+      "call_sites": 9
+    },
+    {
+      "symbol": "io.Copy",
+      "call_sites": 25
+    },
+    {
+      "symbol": "io.CopyBuffer",
+      "call_sites": 7
+    },
+    {
+      "symbol": "io.CopyN",
+      "call_sites": 3
+    },
+    {
+      "symbol": "io.LimitReader",
+      "call_sites": 31
+    },
+    {
+      "symbol": "io.MultiReader",
+      "call_sites": 2
+    },
+    {
+      "symbol": "io.MultiWriter",
+      "call_sites": 7
+    },
+    {
+      "symbol": "io.NewSectionReader",
+      "call_sites": 13
+    },
+    {
+      "symbol": "io.NopCloser",
+      "call_sites": 6
+    },
+    {
+      "symbol": "io.ReadAll",
+      "call_sites": 39
+    },
+    {
+      "symbol": "io.ReadFull",
+      "call_sites": 58
+    },
+    {
+      "symbol": "io.SectionReader.Read",
+      "call_sites": 1
+    },
+    {
+      "symbol": "io.SectionReader.Seek",
+      "call_sites": 2
+    },
+    {
+      "symbol": "io.TeeReader",
+      "call_sites": 3
+    },
+    {
+      "symbol": "io.WriteString",
+      "call_sites": 6
+    },
+    {
+      "symbol": "io/fs.FileMode.IsDir",
+      "call_sites": 4
+    },
+    {
+      "symbol": "io/fs.FileMode.IsRegular",
+      "call_sites": 71
+    },
+    {
+      "symbol": "io/fs.FileMode.Perm",
+      "call_sites": 17
+    },
+    {
+      "symbol": "iter.Pull",
+      "call_sites": 1
+    },
+    {
+      "symbol": "log.Default",
+      "call_sites": 1
+    },
+    {
+      "symbol": "log.Fatal",
+      "call_sites": 7
+    },
+    {
+      "symbol": "log.Fatalf",
+      "call_sites": 17
+    },
+    {
+      "symbol": "log.Logger.Printf",
+      "call_sites": 2
+    },
+    {
+      "symbol": "log.New",
+      "call_sites": 1
+    },
+    {
+      "symbol": "log.Print",
+      "call_sites": 2
+    },
+    {
+      "symbol": "log.Printf",
+      "call_sites": 41
+    },
+    {
+      "symbol": "maps.Clone",
+      "call_sites": 9
+    },
+    {
+      "symbol": "maps.Equal",
+      "call_sites": 3
+    },
+    {
+      "symbol": "math.Abs",
+      "call_sites": 55
+    },
+    {
+      "symbol": "math.Ceil",
+      "call_sites": 13
+    },
+    {
+      "symbol": "math.Cos",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math.Exp",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math.FMA",
+      "call_sites": 3
+    },
+    {
+      "symbol": "math.Float32bits",
+      "call_sites": 79
+    },
+    {
+      "symbol": "math.Float32frombits",
+      "call_sites": 104
+    },
+    {
+      "symbol": "math.Float64bits",
+      "call_sites": 115
+    },
+    {
+      "symbol": "math.Float64frombits",
+      "call_sites": 142
+    },
+    {
+      "symbol": "math.Floor",
+      "call_sites": 10
+    },
+    {
+      "symbol": "math.Inf",
+      "call_sites": 26
+    },
+    {
+      "symbol": "math.IsInf",
+      "call_sites": 459
+    },
+    {
+      "symbol": "math.IsNaN",
+      "call_sites": 529
+    },
+    {
+      "symbol": "math.Ldexp",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math.Log",
+      "call_sites": 9
+    },
+    {
+      "symbol": "math.Log10",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math.Log2",
+      "call_sites": 4
+    },
+    {
+      "symbol": "math.Max",
+      "call_sites": 9
+    },
+    {
+      "symbol": "math.Mod",
+      "call_sites": 3
+    },
+    {
+      "symbol": "math.Modf",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math.NaN",
+      "call_sites": 3
+    },
+    {
+      "symbol": "math.Nextafter",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math.Pow",
+      "call_sites": 6
+    },
+    {
+      "symbol": "math.Round",
+      "call_sites": 25
+    },
+    {
+      "symbol": "math.RoundToEven",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math.Signbit",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math.Sin",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math.Sqrt",
+      "call_sites": 38
+    },
+    {
+      "symbol": "math.Tan",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math.Trunc",
+      "call_sites": 35
+    },
+    {
+      "symbol": "math/big.Float.Float64",
+      "call_sites": 22
+    },
+    {
+      "symbol": "math/big.Float.Int64",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Float.Mul",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Float.Quo",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Float.SetFloat64",
+      "call_sites": 6
+    },
+    {
+      "symbol": "math/big.Float.SetInt",
+      "call_sites": 22
+    },
+    {
+      "symbol": "math/big.Float.SetInt64",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Float.SetPrec",
+      "call_sites": 14
+    },
+    {
+      "symbol": "math/big.Float.Sub",
+      "call_sites": 4
+    },
+    {
+      "symbol": "math/big.Int.Abs",
+      "call_sites": 3
+    },
+    {
+      "symbol": "math/big.Int.Add",
+      "call_sites": 39
+    },
+    {
+      "symbol": "math/big.Int.Append",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math/big.Int.Cmp",
+      "call_sites": 10
+    },
+    {
+      "symbol": "math/big.Int.Exp",
+      "call_sites": 4
+    },
+    {
+      "symbol": "math/big.Int.Int64",
+      "call_sites": 26
+    },
+    {
+      "symbol": "math/big.Int.IsInt64",
+      "call_sites": 22
+    },
+    {
+      "symbol": "math/big.Int.IsUint64",
+      "call_sites": 11
+    },
+    {
+      "symbol": "math/big.Int.Lsh",
+      "call_sites": 11
+    },
+    {
+      "symbol": "math/big.Int.Mul",
+      "call_sites": 10
+    },
+    {
+      "symbol": "math/big.Int.Neg",
+      "call_sites": 10
+    },
+    {
+      "symbol": "math/big.Int.Or",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Int.Quo",
+      "call_sites": 12
+    },
+    {
+      "symbol": "math/big.Int.QuoRem",
+      "call_sites": 4
+    },
+    {
+      "symbol": "math/big.Int.Rem",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math/big.Int.Set",
+      "call_sites": 7
+    },
+    {
+      "symbol": "math/big.Int.SetBytes",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Int.SetInt64",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Int.SetString",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Int.SetUint64",
+      "call_sites": 18
+    },
+    {
+      "symbol": "math/big.Int.Sign",
+      "call_sites": 12
+    },
+    {
+      "symbol": "math/big.Int.String",
+      "call_sites": 6
+    },
+    {
+      "symbol": "math/big.Int.Sub",
+      "call_sites": 8
+    },
+    {
+      "symbol": "math/big.Int.Text",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Int.Uint64",
+      "call_sites": 12
+    },
+    {
+      "symbol": "math/big.NewInt",
+      "call_sites": 59
+    },
+    {
+      "symbol": "math/big.NewRat",
+      "call_sites": 5
+    },
+    {
+      "symbol": "math/big.Rat.Add",
+      "call_sites": 12
+    },
+    {
+      "symbol": "math/big.Rat.Cmp",
+      "call_sites": 5
+    },
+    {
+      "symbol": "math/big.Rat.Denom",
+      "call_sites": 13
+    },
+    {
+      "symbol": "math/big.Rat.Float64",
+      "call_sites": 4
+    },
+    {
+      "symbol": "math/big.Rat.IsInt",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Rat.Mul",
+      "call_sites": 16
+    },
+    {
+      "symbol": "math/big.Rat.Neg",
+      "call_sites": 6
+    },
+    {
+      "symbol": "math/big.Rat.Num",
+      "call_sites": 16
+    },
+    {
+      "symbol": "math/big.Rat.Quo",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Rat.Set",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math/big.Rat.SetFloat64",
+      "call_sites": 3
+    },
+    {
+      "symbol": "math/big.Rat.SetFrac",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/big.Rat.SetInt",
+      "call_sites": 13
+    },
+    {
+      "symbol": "math/big.Rat.SetInt64",
+      "call_sites": 17
+    },
+    {
+      "symbol": "math/big.Rat.SetString",
+      "call_sites": 8
+    },
+    {
+      "symbol": "math/big.Rat.Sign",
+      "call_sites": 9
+    },
+    {
+      "symbol": "math/big.Rat.Sub",
+      "call_sites": 6
+    },
+    {
+      "symbol": "math/bits.Add64",
+      "call_sites": 7
+    },
+    {
+      "symbol": "math/bits.Div64",
+      "call_sites": 9
+    },
+    {
+      "symbol": "math/bits.LeadingZeros64",
+      "call_sites": 4
+    },
+    {
+      "symbol": "math/bits.Len",
+      "call_sites": 43
+    },
+    {
+      "symbol": "math/bits.Len16",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/bits.Len32",
+      "call_sites": 5
+    },
+    {
+      "symbol": "math/bits.Len64",
+      "call_sites": 13
+    },
+    {
+      "symbol": "math/bits.Mul64",
+      "call_sites": 28
+    },
+    {
+      "symbol": "math/bits.OnesCount",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math/bits.OnesCount32",
+      "call_sites": 2
+    },
+    {
+      "symbol": "math/bits.OnesCount64",
+      "call_sites": 74
+    },
+    {
+      "symbol": "math/bits.OnesCount8",
+      "call_sites": 29
+    },
+    {
+      "symbol": "math/bits.RotateLeft32",
+      "call_sites": 3
+    },
+    {
+      "symbol": "math/bits.RotateLeft64",
+      "call_sites": 4
+    },
+    {
+      "symbol": "math/bits.TrailingZeros",
+      "call_sites": 19
+    },
+    {
+      "symbol": "math/bits.TrailingZeros32",
+      "call_sites": 16
+    },
+    {
+      "symbol": "math/bits.TrailingZeros64",
+      "call_sites": 69
+    },
+    {
+      "symbol": "math/bits.TrailingZeros8",
+      "call_sites": 5
+    },
+    {
+      "symbol": "math/rand.Float64",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math/rand.New",
+      "call_sites": 8
+    },
+    {
+      "symbol": "math/rand.NewSource",
+      "call_sites": 8
+    },
+    {
+      "symbol": "math/rand.Rand.Float32",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math/rand.Rand.Float64",
+      "call_sites": 4
+    },
+    {
+      "symbol": "math/rand.Rand.Intn",
+      "call_sites": 32
+    },
+    {
+      "symbol": "math/rand.Rand.Read",
+      "call_sites": 3
+    },
+    {
+      "symbol": "math/rand.Rand.Shuffle",
+      "call_sites": 1
+    },
+    {
+      "symbol": "math/rand/v2.Int64N",
+      "call_sites": 1
+    },
+    {
+      "symbol": "mime.ParseMediaType",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net.Buffers.WriteTo",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net.DialTimeout",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net.Dialer.DialContext",
+      "call_sites": 7
+    },
+    {
+      "symbol": "net.IP.Equal",
+      "call_sites": 3
+    },
+    {
+      "symbol": "net.IP.IsLinkLocalUnicast",
+      "call_sites": 3
+    },
+    {
+      "symbol": "net.IP.IsLoopback",
+      "call_sites": 5
+    },
+    {
+      "symbol": "net.IP.IsUnspecified",
+      "call_sites": 8
+    },
+    {
+      "symbol": "net.IP.To4",
+      "call_sites": 5
+    },
+    {
+      "symbol": "net.Interface.Addrs",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net.InterfaceAddrs",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net.InterfaceByIndex",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net.InterfaceByName",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net.JoinHostPort",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net.Listen",
+      "call_sites": 17
+    },
+    {
+      "symbol": "net.LookupPort",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net.ParseIP",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net.ResolveTCPAddr",
+      "call_sites": 7
+    },
+    {
+      "symbol": "net.Resolver.LookupIPAddr",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net.SplitHostPort",
+      "call_sites": 8
+    },
+    {
+      "symbol": "net.TCPAddr.String",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net.TCPConn.SetNoDelay",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net.TCPListener.SyscallConn",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/http.Client.CloseIdleConnections",
+      "call_sites": 4
+    },
+    {
+      "symbol": "net/http.Client.Do",
+      "call_sites": 9
+    },
+    {
+      "symbol": "net/http.Client.Get",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/http.Header.Del",
+      "call_sites": 6
+    },
+    {
+      "symbol": "net/http.Header.Get",
+      "call_sites": 14
+    },
+    {
+      "symbol": "net/http.Header.Set",
+      "call_sites": 33
+    },
+    {
+      "symbol": "net/http.MaxBytesReader",
+      "call_sites": 4
+    },
+    {
+      "symbol": "net/http.NewRequestWithContext",
+      "call_sites": 10
+    },
+    {
+      "symbol": "net/http.NewServeMux",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/http.NotFound",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/http.ParseTime",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/http.Request.Clone",
+      "call_sites": 3
+    },
+    {
+      "symbol": "net/http.Request.Context",
+      "call_sites": 21
+    },
+    {
+      "symbol": "net/http.ServeMux.HandleFunc",
+      "call_sites": 4
+    },
+    {
+      "symbol": "net/http.ServeMux.ServeHTTP",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/http.Server.Close",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/http.Server.Serve",
+      "call_sites": 6
+    },
+    {
+      "symbol": "net/http.Server.Shutdown",
+      "call_sites": 6
+    },
+    {
+      "symbol": "net/http/httptrace.WithClientTrace",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/netip.Addr.BitLen",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/netip.Addr.Is4In6",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/netip.Addr.IsLoopback",
+      "call_sites": 4
+    },
+    {
+      "symbol": "net/netip.Addr.IsPrivate",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/netip.Addr.IsUnspecified",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/netip.Addr.String",
+      "call_sites": 4
+    },
+    {
+      "symbol": "net/netip.Addr.Unmap",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/netip.Addr.Zone",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/netip.AddrFrom4",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/netip.AddrFromSlice",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/netip.AddrPort.Addr",
+      "call_sites": 10
+    },
+    {
+      "symbol": "net/netip.AddrPort.Port",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/netip.AddrPort.String",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/netip.ParseAddr",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/netip.ParseAddrPort",
+      "call_sites": 5
+    },
+    {
+      "symbol": "net/netip.ParsePrefix",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/netip.Prefix.Addr",
+      "call_sites": 3
+    },
+    {
+      "symbol": "net/netip.Prefix.Bits",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/netip.Prefix.Masked",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/netip.Prefix.String",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/netip.PrefixFrom",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/url.Parse",
+      "call_sites": 4
+    },
+    {
+      "symbol": "net/url.ParseQuery",
+      "call_sites": 3
+    },
+    {
+      "symbol": "net/url.PathEscape",
+      "call_sites": 4
+    },
+    {
+      "symbol": "net/url.PathUnescape",
+      "call_sites": 3
+    },
+    {
+      "symbol": "net/url.QueryEscape",
+      "call_sites": 5
+    },
+    {
+      "symbol": "net/url.QueryUnescape",
+      "call_sites": 3
+    },
+    {
+      "symbol": "net/url.URL.Hostname",
+      "call_sites": 5
+    },
+    {
+      "symbol": "net/url.URL.Port",
+      "call_sites": 1
+    },
+    {
+      "symbol": "net/url.URL.Query",
+      "call_sites": 2
+    },
+    {
+      "symbol": "net/url.URL.String",
+      "call_sites": 4
+    },
+    {
+      "symbol": "net/url.Values.Get",
+      "call_sites": 4
+    },
+    {
+      "symbol": "net/url.Values.Set",
+      "call_sites": 4
+    },
+    {
+      "symbol": "os.Chmod",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os.Create",
+      "call_sites": 6
+    },
+    {
+      "symbol": "os.CreateTemp",
+      "call_sites": 11
+    },
+    {
+      "symbol": "os.Environ",
+      "call_sites": 1
+    },
+    {
+      "symbol": "os.Executable",
+      "call_sites": 1
+    },
+    {
+      "symbol": "os.Exit",
+      "call_sites": 20
+    },
+    {
+      "symbol": "os.File.Chmod",
+      "call_sites": 4
+    },
+    {
+      "symbol": "os.File.Close",
+      "call_sites": 593
+    },
+    {
+      "symbol": "os.File.Fd",
+      "call_sites": 51
+    },
+    {
+      "symbol": "os.File.Name",
+      "call_sites": 91
+    },
+    {
+      "symbol": "os.File.Read",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os.File.ReadAt",
+      "call_sites": 53
+    },
+    {
+      "symbol": "os.File.ReadDir",
+      "call_sites": 19
+    },
+    {
+      "symbol": "os.File.Readdir",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os.File.Readdirnames",
+      "call_sites": 3
+    },
+    {
+      "symbol": "os.File.Seek",
+      "call_sites": 28
+    },
+    {
+      "symbol": "os.File.Stat",
+      "call_sites": 142
+    },
+    {
+      "symbol": "os.File.Sync",
+      "call_sites": 50
+    },
+    {
+      "symbol": "os.File.SyscallConn",
+      "call_sites": 7
+    },
+    {
+      "symbol": "os.File.Truncate",
+      "call_sites": 22
+    },
+    {
+      "symbol": "os.File.Write",
+      "call_sites": 26
+    },
+    {
+      "symbol": "os.File.WriteAt",
+      "call_sites": 7
+    },
+    {
+      "symbol": "os.Getenv",
+      "call_sites": 53
+    },
+    {
+      "symbol": "os.Getpagesize",
+      "call_sites": 22
+    },
+    {
+      "symbol": "os.Getpid",
+      "call_sites": 5
+    },
+    {
+      "symbol": "os.Hostname",
+      "call_sites": 1
+    },
+    {
+      "symbol": "os.IsExist",
+      "call_sites": 5
+    },
+    {
+      "symbol": "os.IsNotExist",
+      "call_sites": 130
+    },
+    {
+      "symbol": "os.Link",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os.LookupEnv",
+      "call_sites": 28
+    },
+    {
+      "symbol": "os.Lstat",
+      "call_sites": 48
+    },
+    {
+      "symbol": "os.Mkdir",
+      "call_sites": 4
+    },
+    {
+      "symbol": "os.MkdirAll",
+      "call_sites": 52
+    },
+    {
+      "symbol": "os.MkdirTemp",
+      "call_sites": 23
+    },
+    {
+      "symbol": "os.NewFile",
+      "call_sites": 5
+    },
+    {
+      "symbol": "os.Open",
+      "call_sites": 126
+    },
+    {
+      "symbol": "os.OpenFile",
+      "call_sites": 46
+    },
+    {
+      "symbol": "os.OpenRoot",
+      "call_sites": 3
+    },
+    {
+      "symbol": "os.ProcessState.ExitCode",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os.ProcessState.SysUsage",
+      "call_sites": 1
+    },
+    {
+      "symbol": "os.ReadDir",
+      "call_sites": 39
+    },
+    {
+      "symbol": "os.ReadFile",
+      "call_sites": 44
+    },
+    {
+      "symbol": "os.Remove",
+      "call_sites": 59
+    },
+    {
+      "symbol": "os.RemoveAll",
+      "call_sites": 30
+    },
+    {
+      "symbol": "os.Rename",
+      "call_sites": 28
+    },
+    {
+      "symbol": "os.Root.Close",
+      "call_sites": 11
+    },
+    {
+      "symbol": "os.Root.Lstat",
+      "call_sites": 6
+    },
+    {
+      "symbol": "os.Root.Mkdir",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os.Root.Name",
+      "call_sites": 1
+    },
+    {
+      "symbol": "os.Root.Open",
+      "call_sites": 7
+    },
+    {
+      "symbol": "os.Root.OpenFile",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os.Root.OpenRoot",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os.Root.Remove",
+      "call_sites": 5
+    },
+    {
+      "symbol": "os.Root.RemoveAll",
+      "call_sites": 1
+    },
+    {
+      "symbol": "os.Root.Rename",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os.Root.Stat",
+      "call_sites": 3
+    },
+    {
+      "symbol": "os.SameFile",
+      "call_sites": 33
+    },
+    {
+      "symbol": "os.Stat",
+      "call_sites": 114
+    },
+    {
+      "symbol": "os.TempDir",
+      "call_sites": 5
+    },
+    {
+      "symbol": "os.Truncate",
+      "call_sites": 1
+    },
+    {
+      "symbol": "os.WriteFile",
+      "call_sites": 8
+    },
+    {
+      "symbol": "os/exec.Cmd.CombinedOutput",
+      "call_sites": 1
+    },
+    {
+      "symbol": "os/exec.Cmd.Output",
+      "call_sites": 1
+    },
+    {
+      "symbol": "os/exec.Cmd.Run",
+      "call_sites": 3
+    },
+    {
+      "symbol": "os/exec.Command",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os/exec.CommandContext",
+      "call_sites": 3
+    },
+    {
+      "symbol": "os/exec.LookPath",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os/signal.Notify",
+      "call_sites": 2
+    },
+    {
+      "symbol": "os/signal.NotifyContext",
+      "call_sites": 5
+    },
+    {
+      "symbol": "os/signal.Stop",
+      "call_sites": 1
+    },
+    {
+      "symbol": "path.Base",
+      "call_sites": 9
+    },
+    {
+      "symbol": "path.Clean",
+      "call_sites": 16
+    },
+    {
+      "symbol": "path.Dir",
+      "call_sites": 19
+    },
+    {
+      "symbol": "path.IsAbs",
+      "call_sites": 2
+    },
+    {
+      "symbol": "path.Join",
+      "call_sites": 17
+    },
+    {
+      "symbol": "path/filepath.Abs",
+      "call_sites": 29
+    },
+    {
+      "symbol": "path/filepath.Base",
+      "call_sites": 212
+    },
+    {
+      "symbol": "path/filepath.Clean",
+      "call_sites": 180
+    },
+    {
+      "symbol": "path/filepath.Dir",
+      "call_sites": 150
+    },
+    {
+      "symbol": "path/filepath.EvalSymlinks",
+      "call_sites": 27
+    },
+    {
+      "symbol": "path/filepath.Ext",
+      "call_sites": 1
+    },
+    {
+      "symbol": "path/filepath.FromSlash",
+      "call_sites": 40
+    },
+    {
+      "symbol": "path/filepath.Glob",
+      "call_sites": 4
+    },
+    {
+      "symbol": "path/filepath.IsAbs",
+      "call_sites": 29
+    },
+    {
+      "symbol": "path/filepath.IsLocal",
+      "call_sites": 1
+    },
+    {
+      "symbol": "path/filepath.Join",
+      "call_sites": 426
+    },
+    {
+      "symbol": "path/filepath.Match",
+      "call_sites": 3
+    },
+    {
+      "symbol": "path/filepath.Rel",
+      "call_sites": 32
+    },
+    {
+      "symbol": "path/filepath.Split",
+      "call_sites": 1
+    },
+    {
+      "symbol": "path/filepath.ToSlash",
+      "call_sites": 48
+    },
+    {
+      "symbol": "path/filepath.VolumeName",
+      "call_sites": 4
+    },
+    {
+      "symbol": "path/filepath.Walk",
+      "call_sites": 1
+    },
+    {
+      "symbol": "path/filepath.WalkDir",
+      "call_sites": 15
+    },
+    {
+      "symbol": "reflect.DeepEqual",
+      "call_sites": 56
+    },
+    {
+      "symbol": "reflect.MapIter.Key",
+      "call_sites": 2
+    },
+    {
+      "symbol": "reflect.MapIter.Next",
+      "call_sites": 3
+    },
+    {
+      "symbol": "reflect.MapIter.Value",
+      "call_sites": 3
+    },
+    {
+      "symbol": "reflect.StructField.IsExported",
+      "call_sites": 2
+    },
+    {
+      "symbol": "reflect.StructTag.Get",
+      "call_sites": 4
+    },
+    {
+      "symbol": "reflect.TypeFor",
+      "call_sites": 107
+    },
+    {
+      "symbol": "reflect.TypeOf",
+      "call_sites": 5
+    },
+    {
+      "symbol": "reflect.Value.Addr",
+      "call_sites": 2
+    },
+    {
+      "symbol": "reflect.Value.CanAddr",
+      "call_sites": 2
+    },
+    {
+      "symbol": "reflect.Value.CanSet",
+      "call_sites": 1
+    },
+    {
+      "symbol": "reflect.Value.Elem",
+      "call_sites": 11
+    },
+    {
+      "symbol": "reflect.Value.Field",
+      "call_sites": 6
+    },
+    {
+      "symbol": "reflect.Value.FieldByName",
+      "call_sites": 1
+    },
+    {
+      "symbol": "reflect.Value.Index",
+      "call_sites": 8
+    },
+    {
+      "symbol": "reflect.Value.Interface",
+      "call_sites": 2
+    },
+    {
+      "symbol": "reflect.Value.IsNil",
+      "call_sites": 15
+    },
+    {
+      "symbol": "reflect.Value.IsValid",
+      "call_sites": 3
+    },
+    {
+      "symbol": "reflect.Value.Kind",
+      "call_sites": 23
+    },
+    {
+      "symbol": "reflect.Value.Len",
+      "call_sites": 23
+    },
+    {
+      "symbol": "reflect.Value.MapRange",
+      "call_sites": 3
+    },
+    {
+      "symbol": "reflect.Value.NumField",
+      "call_sites": 8
+    },
+    {
+      "symbol": "reflect.Value.Pointer",
+      "call_sites": 8
+    },
+    {
+      "symbol": "reflect.Value.Set",
+      "call_sites": 1
+    },
+    {
+      "symbol": "reflect.Value.SetString",
+      "call_sites": 1
+    },
+    {
+      "symbol": "reflect.Value.String",
+      "call_sites": 6
+    },
+    {
+      "symbol": "reflect.Value.Type",
+      "call_sites": 13
+    },
+    {
+      "symbol": "reflect.ValueOf",
+      "call_sites": 31
+    },
+    {
+      "symbol": "regexp.Compile",
+      "call_sites": 10
+    },
+    {
+      "symbol": "regexp.QuoteMeta",
+      "call_sites": 1
+    },
+    {
+      "symbol": "regexp.Regexp.Expand",
+      "call_sites": 1
+    },
+    {
+      "symbol": "regexp.Regexp.FindAllStringIndex",
+      "call_sites": 1
+    },
+    {
+      "symbol": "regexp.Regexp.FindAllSubmatchIndex",
+      "call_sites": 1
+    },
+    {
+      "symbol": "regexp.Regexp.FindReaderSubmatchIndex",
+      "call_sites": 1
+    },
+    {
+      "symbol": "regexp.Regexp.FindStringIndex",
+      "call_sites": 2
+    },
+    {
+      "symbol": "regexp.Regexp.FindStringSubmatch",
+      "call_sites": 4
+    },
+    {
+      "symbol": "regexp.Regexp.FindStringSubmatchIndex",
+      "call_sites": 1
+    },
+    {
+      "symbol": "regexp.Regexp.FindSubmatchIndex",
+      "call_sites": 2
+    },
+    {
+      "symbol": "regexp.Regexp.Longest",
+      "call_sites": 4
+    },
+    {
+      "symbol": "regexp.Regexp.Match",
+      "call_sites": 4
+    },
+    {
+      "symbol": "regexp.Regexp.MatchString",
+      "call_sites": 16
+    },
+    {
+      "symbol": "regexp.Regexp.NumSubexp",
+      "call_sites": 8
+    },
+    {
+      "symbol": "regexp/syntax.Compile",
+      "call_sites": 1
+    },
+    {
+      "symbol": "regexp/syntax.EmptyOpContext",
+      "call_sites": 1
+    },
+    {
+      "symbol": "regexp/syntax.Inst.MatchRune",
+      "call_sites": 1
+    },
+    {
+      "symbol": "regexp/syntax.Parse",
+      "call_sites": 10
+    },
+    {
+      "symbol": "regexp/syntax.Regexp.Simplify",
+      "call_sites": 5
+    },
+    {
+      "symbol": "regexp/syntax.Regexp.String",
+      "call_sites": 3
+    },
+    {
+      "symbol": "runtime.AddCleanup",
+      "call_sites": 1
+    },
+    {
+      "symbol": "runtime.Callers",
+      "call_sites": 1
+    },
+    {
+      "symbol": "runtime.CallersFrames",
+      "call_sites": 1
+    },
+    {
+      "symbol": "runtime.Frames.Next",
+      "call_sites": 1
+    },
+    {
+      "symbol": "runtime.GC",
+      "call_sites": 1
+    },
+    {
+      "symbol": "runtime.GOMAXPROCS",
+      "call_sites": 150
+    },
+    {
+      "symbol": "runtime.GOROOT",
+      "call_sites": 1
+    },
+    {
+      "symbol": "runtime.Gosched",
+      "call_sites": 26
+    },
+    {
+      "symbol": "runtime.KeepAlive",
+      "call_sites": 14
+    },
+    {
+      "symbol": "runtime.NumCPU",
+      "call_sites": 2
+    },
+    {
+      "symbol": "runtime.NumGoroutine",
+      "call_sites": 1
+    },
+    {
+      "symbol": "runtime.ReadMemStats",
+      "call_sites": 5
+    },
+    {
+      "symbol": "runtime.SetBlockProfileRate",
+      "call_sites": 2
+    },
+    {
+      "symbol": "runtime.SetMutexProfileFraction",
+      "call_sites": 2
+    },
+    {
+      "symbol": "runtime.Stack",
+      "call_sites": 2
+    },
+    {
+      "symbol": "runtime.Version",
+      "call_sites": 5
+    },
+    {
+      "symbol": "runtime/debug.ReadBuildInfo",
+      "call_sites": 2
+    },
+    {
+      "symbol": "runtime/debug.SetMemoryLimit",
+      "call_sites": 3
+    },
+    {
+      "symbol": "runtime/debug.Stack",
+      "call_sites": 1
+    },
+    {
+      "symbol": "runtime/metrics.Read",
+      "call_sites": 1
+    },
+    {
+      "symbol": "runtime/metrics.Value.Kind",
+      "call_sites": 3
+    },
+    {
+      "symbol": "runtime/metrics.Value.Uint64",
+      "call_sites": 3
+    },
+    {
+      "symbol": "runtime/pprof.Do",
+      "call_sites": 1
+    },
+    {
+      "symbol": "runtime/pprof.StartCPUProfile",
+      "call_sites": 2
+    },
+    {
+      "symbol": "runtime/pprof.StopCPUProfile",
+      "call_sites": 2
+    },
+    {
+      "symbol": "slices.BinarySearch",
+      "call_sites": 5
+    },
+    {
+      "symbol": "slices.BinarySearchFunc",
+      "call_sites": 19
+    },
+    {
+      "symbol": "slices.Clone",
+      "call_sites": 163
+    },
+    {
+      "symbol": "slices.Compact",
+      "call_sites": 11
+    },
+    {
+      "symbol": "slices.Contains",
+      "call_sites": 44
+    },
+    {
+      "symbol": "slices.ContainsFunc",
+      "call_sites": 5
+    },
+    {
+      "symbol": "slices.DeleteFunc",
+      "call_sites": 2
+    },
+    {
+      "symbol": "slices.Equal",
+      "call_sites": 68
+    },
+    {
+      "symbol": "slices.EqualFunc",
+      "call_sites": 6
+    },
+    {
+      "symbol": "slices.Grow",
+      "call_sites": 115
+    },
+    {
+      "symbol": "slices.Index",
+      "call_sites": 3
+    },
+    {
+      "symbol": "slices.IsSortedFunc",
+      "call_sites": 1
+    },
+    {
+      "symbol": "slices.Sort",
+      "call_sites": 55
+    },
+    {
+      "symbol": "slices.SortFunc",
+      "call_sites": 172
+    },
+    {
+      "symbol": "slices.SortStableFunc",
+      "call_sites": 10
+    },
+    {
+      "symbol": "sort.Float64s",
+      "call_sites": 2
+    },
+    {
+      "symbol": "sort.Ints",
+      "call_sites": 19
+    },
+    {
+      "symbol": "sort.Search",
+      "call_sites": 128
+    },
+    {
+      "symbol": "sort.SearchInts",
+      "call_sites": 3
+    },
+    {
+      "symbol": "sort.SearchStrings",
+      "call_sites": 2
+    },
+    {
+      "symbol": "sort.Slice",
+      "call_sites": 409
+    },
+    {
+      "symbol": "sort.SliceIsSorted",
+      "call_sites": 2
+    },
+    {
+      "symbol": "sort.SliceStable",
+      "call_sites": 58
+    },
+    {
+      "symbol": "sort.Sort",
+      "call_sites": 7
+    },
+    {
+      "symbol": "sort.Strings",
+      "call_sites": 156
+    },
+    {
+      "symbol": "strconv.AppendFloat",
+      "call_sites": 21
+    },
+    {
+      "symbol": "strconv.AppendInt",
+      "call_sites": 48
+    },
+    {
+      "symbol": "strconv.AppendQuote",
+      "call_sites": 1
+    },
+    {
+      "symbol": "strconv.AppendUint",
+      "call_sites": 40
+    },
+    {
+      "symbol": "strconv.Atoi",
+      "call_sites": 79
+    },
+    {
+      "symbol": "strconv.FormatBool",
+      "call_sites": 48
+    },
+    {
+      "symbol": "strconv.FormatFloat",
+      "call_sites": 14
+    },
+    {
+      "symbol": "strconv.FormatInt",
+      "call_sites": 37
+    },
+    {
+      "symbol": "strconv.FormatUint",
+      "call_sites": 117
+    },
+    {
+      "symbol": "strconv.Itoa",
+      "call_sites": 40
+    },
+    {
+      "symbol": "strconv.ParseBool",
+      "call_sites": 7
+    },
+    {
+      "symbol": "strconv.ParseFloat",
+      "call_sites": 62
+    },
+    {
+      "symbol": "strconv.ParseInt",
+      "call_sites": 84
+    },
+    {
+      "symbol": "strconv.ParseUint",
+      "call_sites": 123
+    },
+    {
+      "symbol": "strings.Builder.Cap",
+      "call_sites": 1
+    },
+    {
+      "symbol": "strings.Builder.Grow",
+      "call_sites": 25
+    },
+    {
+      "symbol": "strings.Builder.Len",
+      "call_sites": 16
+    },
+    {
+      "symbol": "strings.Builder.Reset",
+      "call_sites": 14
+    },
+    {
+      "symbol": "strings.Builder.String",
+      "call_sites": 81
+    },
+    {
+      "symbol": "strings.Builder.Write",
+      "call_sites": 9
+    },
+    {
+      "symbol": "strings.Builder.WriteByte",
+      "call_sites": 138
+    },
+    {
+      "symbol": "strings.Builder.WriteRune",
+      "call_sites": 9
+    },
+    {
+      "symbol": "strings.Builder.WriteString",
+      "call_sites": 160
+    },
+    {
+      "symbol": "strings.Clone",
+      "call_sites": 146
+    },
+    {
+      "symbol": "strings.Compare",
+      "call_sites": 46
+    },
+    {
+      "symbol": "strings.Contains",
+      "call_sites": 281
+    },
+    {
+      "symbol": "strings.ContainsAny",
+      "call_sites": 44
+    },
+    {
+      "symbol": "strings.ContainsRune",
+      "call_sites": 33
+    },
+    {
+      "symbol": "strings.Count",
+      "call_sites": 19
+    },
+    {
+      "symbol": "strings.Cut",
+      "call_sites": 29
+    },
+    {
+      "symbol": "strings.CutPrefix",
+      "call_sites": 10
+    },
+    {
+      "symbol": "strings.CutSuffix",
+      "call_sites": 2
+    },
+    {
+      "symbol": "strings.EqualFold",
+      "call_sites": 249
+    },
+    {
+      "symbol": "strings.Fields",
+      "call_sites": 29
+    },
+    {
+      "symbol": "strings.FieldsFunc",
+      "call_sites": 1
+    },
+    {
+      "symbol": "strings.HasPrefix",
+      "call_sites": 428
+    },
+    {
+      "symbol": "strings.HasSuffix",
+      "call_sites": 100
+    },
+    {
+      "symbol": "strings.Index",
+      "call_sites": 12
+    },
+    {
+      "symbol": "strings.IndexAny",
+      "call_sites": 9
+    },
+    {
+      "symbol": "strings.IndexByte",
+      "call_sites": 92
+    },
+    {
+      "symbol": "strings.IndexRune",
+      "call_sites": 1
+    },
+    {
+      "symbol": "strings.Join",
+      "call_sites": 118
+    },
+    {
+      "symbol": "strings.LastIndex",
+      "call_sites": 3
+    },
+    {
+      "symbol": "strings.LastIndexAny",
+      "call_sites": 3
+    },
+    {
+      "symbol": "strings.LastIndexByte",
+      "call_sites": 7
+    },
+    {
+      "symbol": "strings.NewReader",
+      "call_sites": 6
+    },
+    {
+      "symbol": "strings.NewReplacer",
+      "call_sites": 3
+    },
+    {
+      "symbol": "strings.Repeat",
+      "call_sites": 6
+    },
+    {
+      "symbol": "strings.ReplaceAll",
+      "call_sites": 30
+    },
+    {
+      "symbol": "strings.Replacer.Replace",
+      "call_sites": 3
+    },
+    {
+      "symbol": "strings.Split",
+      "call_sites": 156
+    },
+    {
+      "symbol": "strings.SplitN",
+      "call_sites": 10
+    },
+    {
+      "symbol": "strings.ToLower",
+      "call_sites": 310
+    },
+    {
+      "symbol": "strings.ToUpper",
+      "call_sites": 133
+    },
+    {
+      "symbol": "strings.ToValidUTF8",
+      "call_sites": 2
+    },
+    {
+      "symbol": "strings.Trim",
+      "call_sites": 18
+    },
+    {
+      "symbol": "strings.TrimFunc",
+      "call_sites": 1
+    },
+    {
+      "symbol": "strings.TrimLeft",
+      "call_sites": 3
+    },
+    {
+      "symbol": "strings.TrimPrefix",
+      "call_sites": 104
+    },
+    {
+      "symbol": "strings.TrimRight",
+      "call_sites": 13
+    },
+    {
+      "symbol": "strings.TrimSpace",
+      "call_sites": 694
+    },
+    {
+      "symbol": "strings.TrimSuffix",
+      "call_sites": 42
+    },
+    {
+      "symbol": "sync.Cond.Broadcast",
+      "call_sites": 101
+    },
+    {
+      "symbol": "sync.Cond.Signal",
+      "call_sites": 1
+    },
+    {
+      "symbol": "sync.Cond.Wait",
+      "call_sites": 43
+    },
+    {
+      "symbol": "sync.Map.CompareAndDelete",
+      "call_sites": 3
+    },
+    {
+      "symbol": "sync.Map.Delete",
+      "call_sites": 24
+    },
+    {
+      "symbol": "sync.Map.Load",
+      "call_sites": 28
+    },
+    {
+      "symbol": "sync.Map.LoadAndDelete",
+      "call_sites": 3
+    },
+    {
+      "symbol": "sync.Map.LoadOrStore",
+      "call_sites": 15
+    },
+    {
+      "symbol": "sync.Map.Range",
+      "call_sites": 3
+    },
+    {
+      "symbol": "sync.Map.Store",
+      "call_sites": 8
+    },
+    {
+      "symbol": "sync.Map.Swap",
+      "call_sites": 1
+    },
+    {
+      "symbol": "sync.Mutex.Lock",
+      "call_sites": 3397
+    },
+    {
+      "symbol": "sync.Mutex.TryLock",
+      "call_sites": 60
+    },
+    {
+      "symbol": "sync.Mutex.Unlock",
+      "call_sites": 4652
+    },
+    {
+      "symbol": "sync.NewCond",
+      "call_sites": 26
+    },
+    {
+      "symbol": "sync.Once.Do",
+      "call_sites": 194
+    },
+    {
+      "symbol": "sync.Pool.Get",
+      "call_sites": 315
+    },
+    {
+      "symbol": "sync.Pool.Put",
+      "call_sites": 377
+    },
+    {
+      "symbol": "sync.RWMutex.Lock",
+      "call_sites": 788
+    },
+    {
+      "symbol": "sync.RWMutex.RLock",
+      "call_sites": 804
+    },
+    {
+      "symbol": "sync.RWMutex.RUnlock",
+      "call_sites": 1225
+    },
+    {
+      "symbol": "sync.RWMutex.TryLock",
+      "call_sites": 30
+    },
+    {
+      "symbol": "sync.RWMutex.TryRLock",
+      "call_sites": 19
+    },
+    {
+      "symbol": "sync.RWMutex.Unlock",
+      "call_sites": 1058
+    },
+    {
+      "symbol": "sync.WaitGroup.Add",
+      "call_sites": 267
+    },
+    {
+      "symbol": "sync.WaitGroup.Done",
+      "call_sites": 281
+    },
+    {
+      "symbol": "sync.WaitGroup.Go",
+      "call_sites": 2
+    },
+    {
+      "symbol": "sync.WaitGroup.Wait",
+      "call_sites": 249
+    },
+    {
+      "symbol": "sync/atomic.AddInt64",
+      "call_sites": 8
+    },
+    {
+      "symbol": "sync/atomic.AddUint64",
+      "call_sites": 1
+    },
+    {
+      "symbol": "sync/atomic.Bool.CompareAndSwap",
+      "call_sites": 67
+    },
+    {
+      "symbol": "sync/atomic.Bool.Load",
+      "call_sites": 1399
+    },
+    {
+      "symbol": "sync/atomic.Bool.Store",
+      "call_sites": 660
+    },
+    {
+      "symbol": "sync/atomic.Bool.Swap",
+      "call_sites": 29
+    },
+    {
+      "symbol": "sync/atomic.CompareAndSwapInt64",
+      "call_sites": 1
+    },
+    {
+      "symbol": "sync/atomic.CompareAndSwapUint32",
+      "call_sites": 2
+    },
+    {
+      "symbol": "sync/atomic.CompareAndSwapUint64",
+      "call_sites": 6
+    },
+    {
+      "symbol": "sync/atomic.Int32.Add",
+      "call_sites": 71
+    },
+    {
+      "symbol": "sync/atomic.Int32.CompareAndSwap",
+      "call_sites": 12
+    },
+    {
+      "symbol": "sync/atomic.Int32.Load",
+      "call_sites": 103
+    },
+    {
+      "symbol": "sync/atomic.Int32.Store",
+      "call_sites": 72
+    },
+    {
+      "symbol": "sync/atomic.Int64.Add",
+      "call_sites": 807
+    },
+    {
+      "symbol": "sync/atomic.Int64.CompareAndSwap",
+      "call_sites": 66
+    },
+    {
+      "symbol": "sync/atomic.Int64.Load",
+      "call_sites": 869
+    },
+    {
+      "symbol": "sync/atomic.Int64.Store",
+      "call_sites": 431
+    },
+    {
+      "symbol": "sync/atomic.Int64.Swap",
+      "call_sites": 2
+    },
+    {
+      "symbol": "sync/atomic.LoadInt64",
+      "call_sites": 5
+    },
+    {
+      "symbol": "sync/atomic.LoadUint32",
+      "call_sites": 3
+    },
+    {
+      "symbol": "sync/atomic.LoadUint64",
+      "call_sites": 9
+    },
+    {
+      "symbol": "sync/atomic.Pointer.CompareAndSwap",
+      "call_sites": 65
+    },
+    {
+      "symbol": "sync/atomic.Pointer.Load",
+      "call_sites": 614
+    },
+    {
+      "symbol": "sync/atomic.Pointer.Store",
+      "call_sites": 186
+    },
+    {
+      "symbol": "sync/atomic.Pointer.Swap",
+      "call_sites": 14
+    },
+    {
+      "symbol": "sync/atomic.StoreUint64",
+      "call_sites": 1
+    },
+    {
+      "symbol": "sync/atomic.Uint32.Add",
+      "call_sites": 9
+    },
+    {
+      "symbol": "sync/atomic.Uint32.CompareAndSwap",
+      "call_sites": 36
+    },
+    {
+      "symbol": "sync/atomic.Uint32.Load",
+      "call_sites": 87
+    },
+    {
+      "symbol": "sync/atomic.Uint32.Store",
+      "call_sites": 134
+    },
+    {
+      "symbol": "sync/atomic.Uint32.Swap",
+      "call_sites": 2
+    },
+    {
+      "symbol": "sync/atomic.Uint64.Add",
+      "call_sites": 2028
+    },
+    {
+      "symbol": "sync/atomic.Uint64.CompareAndSwap",
+      "call_sites": 80
+    },
+    {
+      "symbol": "sync/atomic.Uint64.Load",
+      "call_sites": 2374
+    },
+    {
+      "symbol": "sync/atomic.Uint64.Or",
+      "call_sites": 21
+    },
+    {
+      "symbol": "sync/atomic.Uint64.Store",
+      "call_sites": 450
+    },
+    {
+      "symbol": "sync/atomic.Uint64.Swap",
+      "call_sites": 13
+    },
+    {
+      "symbol": "sync/atomic.Value.Load",
+      "call_sites": 48
+    },
+    {
+      "symbol": "sync/atomic.Value.Store",
+      "call_sites": 75
+    },
+    {
+      "symbol": "syscall.Flock",
+      "call_sites": 2
+    },
+    {
+      "symbol": "syscall.Fstat",
+      "call_sites": 2
+    },
+    {
+      "symbol": "syscall.Getrusage",
+      "call_sites": 2
+    },
+    {
+      "symbol": "syscall.GetsockoptInt",
+      "call_sites": 1
+    },
+    {
+      "symbol": "syscall.Kill",
+      "call_sites": 2
+    },
+    {
+      "symbol": "syscall.Mmap",
+      "call_sites": 4
+    },
+    {
+      "symbol": "syscall.Munmap",
+      "call_sites": 3
+    },
+    {
+      "symbol": "syscall.Stat",
+      "call_sites": 1
+    },
+    {
+      "symbol": "syscall.Statfs",
+      "call_sites": 1
+    },
+    {
+      "symbol": "syscall.TimevalToNsec",
+      "call_sites": 2
+    },
+    {
+      "symbol": "testing.T.Run",
+      "call_sites": 6
+    },
+    {
+      "symbol": "testing.common.Fatal",
+      "call_sites": 6
+    },
+    {
+      "symbol": "testing.common.Fatalf",
+      "call_sites": 40
+    },
+    {
+      "symbol": "testing.common.Helper",
+      "call_sites": 1
+    },
+    {
+      "symbol": "testing.common.TempDir",
+      "call_sites": 5
+    },
+    {
+      "symbol": "time.After",
+      "call_sites": 3
+    },
+    {
+      "symbol": "time.AfterFunc",
+      "call_sites": 6
+    },
+    {
+      "symbol": "time.Date",
+      "call_sites": 28
+    },
+    {
+      "symbol": "time.Duration.Microseconds",
+      "call_sites": 17
+    },
+    {
+      "symbol": "time.Duration.Milliseconds",
+      "call_sites": 34
+    },
+    {
+      "symbol": "time.Duration.Nanoseconds",
+      "call_sites": 568
+    },
+    {
+      "symbol": "time.Duration.Round",
+      "call_sites": 1
+    },
+    {
+      "symbol": "time.Duration.Seconds",
+      "call_sites": 14
+    },
+    {
+      "symbol": "time.Duration.String",
+      "call_sites": 3
+    },
+    {
+      "symbol": "time.FixedZone",
+      "call_sites": 5
+    },
+    {
+      "symbol": "time.LoadLocation",
+      "call_sites": 2
+    },
+    {
+      "symbol": "time.NewTicker",
+      "call_sites": 43
+    },
+    {
+      "symbol": "time.NewTimer",
+      "call_sites": 40
+    },
+    {
+      "symbol": "time.Now",
+      "call_sites": 1134
+    },
+    {
+      "symbol": "time.Parse",
+      "call_sites": 13
+    },
+    {
+      "symbol": "time.ParseDuration",
+      "call_sites": 4
+    },
+    {
+      "symbol": "time.Since",
+      "call_sites": 1008
+    },
+    {
+      "symbol": "time.Sleep",
+      "call_sites": 18
+    },
+    {
+      "symbol": "time.Ticker.Stop",
+      "call_sites": 43
+    },
+    {
+      "symbol": "time.Time.Add",
+      "call_sites": 70
+    },
+    {
+      "symbol": "time.Time.AddDate",
+      "call_sites": 7
+    },
+    {
+      "symbol": "time.Time.After",
+      "call_sites": 31
+    },
+    {
+      "symbol": "time.Time.AppendFormat",
+      "call_sites": 14
+    },
+    {
+      "symbol": "time.Time.Before",
+      "call_sites": 64
+    },
+    {
+      "symbol": "time.Time.Compare",
+      "call_sites": 2
+    },
+    {
+      "symbol": "time.Time.Day",
+      "call_sites": 22
+    },
+    {
+      "symbol": "time.Time.Equal",
+      "call_sites": 18
+    },
+    {
+      "symbol": "time.Time.Format",
+      "call_sites": 41
+    },
+    {
+      "symbol": "time.Time.Hour",
+      "call_sites": 20
+    },
+    {
+      "symbol": "time.Time.ISOWeek",
+      "call_sites": 9
+    },
+    {
+      "symbol": "time.Time.In",
+      "call_sites": 7
+    },
+    {
+      "symbol": "time.Time.IsZero",
+      "call_sites": 106
+    },
+    {
+      "symbol": "time.Time.Location",
+      "call_sites": 13
+    },
+    {
+      "symbol": "time.Time.Minute",
+      "call_sites": 14
+    },
+    {
+      "symbol": "time.Time.Month",
+      "call_sites": 26
+    },
+    {
+      "symbol": "time.Time.Nanosecond",
+      "call_sites": 23
+    },
+    {
+      "symbol": "time.Time.Round",
+      "call_sites": 2
+    },
+    {
+      "symbol": "time.Time.Second",
+      "call_sites": 16
+    },
+    {
+      "symbol": "time.Time.Sub",
+      "call_sites": 80
+    },
+    {
+      "symbol": "time.Time.UTC",
+      "call_sites": 117
+    },
+    {
+      "symbol": "time.Time.Unix",
+      "call_sites": 53
+    },
+    {
+      "symbol": "time.Time.UnixMicro",
+      "call_sites": 2
+    },
+    {
+      "symbol": "time.Time.UnixMilli",
+      "call_sites": 11
+    },
+    {
+      "symbol": "time.Time.UnixNano",
+      "call_sites": 186
+    },
+    {
+      "symbol": "time.Time.Weekday",
+      "call_sites": 9
+    },
+    {
+      "symbol": "time.Time.Year",
+      "call_sites": 40
+    },
+    {
+      "symbol": "time.Time.YearDay",
+      "call_sites": 3
+    },
+    {
+      "symbol": "time.Time.Zone",
+      "call_sites": 10
+    },
+    {
+      "symbol": "time.Timer.Reset",
+      "call_sites": 19
+    },
+    {
+      "symbol": "time.Timer.Stop",
+      "call_sites": 61
+    },
+    {
+      "symbol": "time.Unix",
+      "call_sites": 75
+    },
+    {
+      "symbol": "time.UnixMicro",
+      "call_sites": 3
+    },
+    {
+      "symbol": "time.UnixMilli",
+      "call_sites": 15
+    },
+    {
+      "symbol": "time.Until",
+      "call_sites": 9
+    },
+    {
+      "symbol": "unicode.IsDigit",
+      "call_sites": 5
+    },
+    {
+      "symbol": "unicode.IsLetter",
+      "call_sites": 5
+    },
+    {
+      "symbol": "unicode.IsLower",
+      "call_sites": 2
+    },
+    {
+      "symbol": "unicode.IsSpace",
+      "call_sites": 3
+    },
+    {
+      "symbol": "unicode.IsUpper",
+      "call_sites": 2
+    },
+    {
+      "symbol": "unicode.ToLower",
+      "call_sites": 10
+    },
+    {
+      "symbol": "unicode.ToUpper",
+      "call_sites": 2
+    },
+    {
+      "symbol": "unicode/utf16.DecodeRune",
+      "call_sites": 3
+    },
+    {
+      "symbol": "unicode/utf16.IsSurrogate",
+      "call_sites": 2
+    },
+    {
+      "symbol": "unicode/utf8.AppendRune",
+      "call_sites": 9
+    },
+    {
+      "symbol": "unicode/utf8.DecodeLastRuneInString",
+      "call_sites": 7
+    },
+    {
+      "symbol": "unicode/utf8.DecodeRune",
+      "call_sites": 17
+    },
+    {
+      "symbol": "unicode/utf8.DecodeRuneInString",
+      "call_sites": 38
+    },
+    {
+      "symbol": "unicode/utf8.EncodeRune",
+      "call_sites": 1
+    },
+    {
+      "symbol": "unicode/utf8.RuneCount",
+      "call_sites": 6
+    },
+    {
+      "symbol": "unicode/utf8.RuneCountInString",
+      "call_sites": 3
+    },
+    {
+      "symbol": "unicode/utf8.RuneLen",
+      "call_sites": 8
+    },
+    {
+      "symbol": "unicode/utf8.RuneStart",
+      "call_sites": 3
+    },
+    {
+      "symbol": "unicode/utf8.Valid",
+      "call_sites": 35
+    },
+    {
+      "symbol": "unicode/utf8.ValidString",
+      "call_sites": 78
+    },
+    {
+      "symbol": "unsafe.Add",
+      "call_sites": 358
+    },
+    {
+      "symbol": "unsafe.Alignof",
+      "call_sites": 10
+    },
+    {
+      "symbol": "unsafe.Sizeof",
+      "call_sites": 1860
+    },
+    {
+      "symbol": "unsafe.Slice",
+      "call_sites": 68
+    },
+    {
+      "symbol": "unsafe.SliceData",
+      "call_sites": 187
+    },
+    {
+      "symbol": "unsafe.String",
+      "call_sites": 63
+    },
+    {
+      "symbol": "unsafe.StringData",
+      "call_sites": 30
+    },
+    {
+      "symbol": "weak.Make",
+      "call_sites": 13
+    },
+    {
+      "symbol": "weak.Pointer.Value",
+      "call_sites": 10
+    }
+  ],
+  "classes": [
+    {
+      "class": "external-call",
+      "direct_functions": 18193,
+      "affected_functions": 27607,
+      "sole_class_unlocks": 11539,
+      "remaining_blocked_if_removed": 17203,
+      "remaining_native_boundary_functions_if_removed": 15087,
+      "native_boundary": true
+    },
+    {
+      "class": "dynamic-call",
+      "direct_functions": 5350,
+      "affected_functions": 14480,
+      "sole_class_unlocks": 706,
+      "remaining_blocked_if_removed": 28036,
+      "remaining_native_boundary_functions_if_removed": 27831,
+      "native_boundary": true
+    },
+    {
+      "class": "bodyless",
+      "direct_functions": 121,
+      "affected_functions": 5818,
+      "sole_class_unlocks": 203,
+      "remaining_blocked_if_removed": 28539,
+      "remaining_native_boundary_functions_if_removed": 28328,
+      "native_boundary": true
+    },
+    {
+      "class": "fixed-array",
+      "direct_functions": 1428,
+      "affected_functions": 11081,
+      "sole_class_unlocks": 140,
+      "remaining_blocked_if_removed": 28602,
+      "remaining_native_boundary_functions_if_removed": 28548,
+      "native_boundary": false
+    },
+    {
+      "class": "channel",
+      "direct_functions": 528,
+      "affected_functions": 7425,
+      "sole_class_unlocks": 53,
+      "remaining_blocked_if_removed": 28689,
+      "remaining_native_boundary_functions_if_removed": 28548,
+      "native_boundary": false
+    },
+    {
+      "class": "branch",
+      "direct_functions": 38,
+      "affected_functions": 3377,
+      "sole_class_unlocks": 1,
+      "remaining_blocked_if_removed": 28741,
+      "remaining_native_boundary_functions_if_removed": 28548,
+      "native_boundary": false
+    },
+    {
+      "class": "goroutine",
+      "direct_functions": 283,
+      "affected_functions": 6163,
+      "sole_class_unlocks": 0,
+      "remaining_blocked_if_removed": 28742,
+      "remaining_native_boundary_functions_if_removed": 28548,
+      "native_boundary": false
+    }
+  ],
+  "limitations": [
+    "Counts describe declared functions and methods in the selected build, with no backend execution.",
+    "Only resolved calls within the selected module are followed. Calls outside it and unresolved dispatch are boundaries.",
+    "Closures are attributed to their enclosing declaration. All syntactic call sites are considered, including dead branches.",
+    "Type-only dependencies, package initialization, state and effects, address-taken functions, and backend-specific restrictions are outside this call analysis.",
+    "Removing a class is hypothetical and leaves all other modeled classes in place."
+  ]
+}
