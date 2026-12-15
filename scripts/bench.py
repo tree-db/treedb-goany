@@ -157,7 +157,7 @@ def program_trials(run, work, tool, fork, name, count, full, baseline):
             js = out / "measured.js"
             js.write_text(path.read_text() + "\n" + (PERF / "timer.js").read_text())
             cmds[backend] = ["node", js]
-    # Deliberately use an incomplete final 256-row period so seeds change the total.
+    # Deliberately use an incomplete final period so seeds change the total.
     result = trials(run, work, name, cmds, (524288 if full else 4096) + 11, count)
     first = result["samples"][0]
     probe_input = f"alloc {first['seed']} {result['rows']}\n".encode()

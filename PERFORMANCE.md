@@ -66,7 +66,15 @@ calls the generated workload twice in the same process, discarding the first
 call. The second must return the same result. Each measured call processes
 524,299 inputs. The incomplete final period makes the checksum sensitive to
 the seed. Escape includes key construction and reading each output byte.
-Dot reuses the vectors across rows, changing one element per row.
+Dot initializes both vectors from the runtime seed. Every row replaces one
+element of each at rotating positions. These updates and the reduction are
+timed together. The small integers keep products, dot sums and the final
+checksum exact in the common numeric range. The earlier
+[fixed-position control](https://github.com/tree-db/treedb-goany/blob/04dc9d0/reports/performance.md)
+varied one element in just one vector. In optimized Rust at length eight the
+main loop processed multiple rows at once with no remaining vector
+multiplications. Keep those measurements separate from this moving-input
+workload.
 JavaScript includes any remaining JIT work. One warm call does not guarantee
 a steady state. C++ uses -O2 -ffp-contract=off with C++17 for dot and C++20 for
 escape. For dot, rustc -O compiles the generated program as a separate rlib
