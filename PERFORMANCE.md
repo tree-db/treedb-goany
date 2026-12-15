@@ -79,7 +79,14 @@ JavaScript includes any remaining JIT work. One warm call does not guarantee
 a steady state. C++ uses -O2 -ffp-contract=off with C++17 for dot and C++20 for
 escape. For dot, rustc -O compiles the generated program as a separate rlib
 linked to the timer. Rust allocations are unmeasured. The refs build
-enables Goany's -optimize-refs. Its output must pass the same checks.
+enables [Goany's existing `-optimize-refs` option](https://github.com/tree-db/goany/blob/465a93b/cmd/main.go#L40).
+Both versions use generated code for the same Go driver and helper. Only
+the timer and allocation probes use native harness code. The default dot
+function takes vectors by value. The option makes the generated C++ function
+take const references and the Rust function borrow both vectors. Go already
+passes slice descriptors without copying the elements. All modes must pass
+the same output checks. These comparisons measure a compiler option. The
+old versus current escape controls separately measure a compiler change.
 
 An extra untimed pass uses the first recorded seed. Go counts process-wide
 mallocs and allocated bytes using runtime.ReadMemStats. Separate C++ probes
