@@ -77,7 +77,7 @@ def generation(run, work, tool, exports, count):
     return result
 
 
-def benchmark(run, work, tree, tool, fork, exports, full, pins):
+def benchmark(run, work, tree, tool, fork, exports, full, pins, baseline):
     count = 9 if full else 1
     rows = 1 << (24 if full else 16)
     shutil.copyfile(PERF / "page.go.txt", work / "bench.go")
@@ -95,7 +95,7 @@ def benchmark(run, work, tree, tool, fork, exports, full, pins):
     report["workloads"] = {mode: trials(run, work, mode, cmds, rows, count)
                            for mode in ("id", "ptr", "both")}
     for name in ("escape", "dot"):
-        report["workloads"][name] = program_trials(run, work, tool, fork, name, count, full)
+        report["workloads"][name] = program_trials(run, work, tool, fork, name, count, full, baseline)
     if full:
         report["census"] = run(HERE.parent, "env", f"CENSUS_ARCHIVE={tree}", "go", "test",
                                "-run=^$", "-bench=^BenchmarkPinned$", "-benchmem", "-benchtime=1x",
@@ -103,7 +103,7 @@ def benchmark(run, work, tree, tool, fork, exports, full, pins):
     print("BENCH", json.dumps(report), flush=True)
 
 
-def program_trials(run, work, tool, fork, name, count, full):
+def program_trials(run, work, tool, fork, name, count, full, baseline):
     # Reuse the already verified unmodified TreeDB helpers. Only the driver changes.
     src = work / name
     shutil.copyfile(PERF / f"{name}.go.txt", src / "workload.go")
@@ -114,8 +114,13 @@ def program_trials(run, work, tool, fork, name, count, full):
     cmds = {"go": [go]}
     metadata = {}
     probes = {"go": [go]}
-    for label, backend, flags in (("cpp", "cpp", ()), ("cpp-refs", "cpp", ("-optimize-refs",)),
-                                  ("js", "js", ())):
+    configs = [("cpp", "cpp", (), tool, fork),
+               ("cpp-refs", "cpp", ("-optimize-refs",), tool, fork),
+               ("js", "js", (), tool, fork)]
+    if baseline and name == "escape":
+        configs.extend([("old", "cpp", (), *baseline),
+                        ("old-refs", "cpp", ("-optimize-refs",), *baseline)])
+    for label, backend, flags, compiler, runtime in configs:
         out = work / (name + "-" + label)
         out.mkdir(exist_ok=True)
         path = out / ("program." + backend)
@@ -123,13 +128,13 @@ def program_trials(run, work, tool, fork, name, count, full):
         elapsed = []
         for _ in range(count + 1):
             start = time.perf_counter_ns()
-            run(out, tool, "-source", src, "-backend", backend,
+            run(out, compiler, "-source", src, "-backend", backend,
                 "-graphics-runtime=none", "-output", out / "program", *flags)
             elapsed.append(time.perf_counter_ns() - start)
         metadata[label] = dict(ns=elapsed[1:], bytes=path.stat().st_size)
         if backend == "cpp":
             compile_cmd = ["g++", "-std=c++20", "-O2", "-ffp-contract=off", "-I.",
-                           "-I", fork / "runtime/std/cpp", PERF / "timer.cpp"]
+                           "-I", runtime / "runtime/std/cpp", PERF / "timer.cpp"]
             run(out, *compile_cmd, "-o", "timer")
             cmds[label] = [out / "timer"]
             run(out, *compile_cmd, "-DALLOCATION_PROBE", PERF / "alloc.cpp", "-o", "alloc")

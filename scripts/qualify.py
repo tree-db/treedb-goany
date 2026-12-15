@@ -179,6 +179,16 @@ def controls(work, tree, tool, fork, measure=False):
             compare_run(out, name + "-" + label, cmd, count, expected)
 
 
+def compiler_at(work, sha):
+    if not re.fullmatch("[0-9a-f]{40}", sha):
+        raise ValueError("invalid native compiler commit")
+    fork = snapshot(work, "goany", sha)
+    tool = work / "goany-cli"
+    run(fork, "make", "-C", "compiler/astyle", "-f", "Makefile.cgo", cgo=True)
+    run(fork, "go", "build", "-mod=readonly", "-o", tool, "./cmd", cgo=True)
+    return tool, fork
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bench", choices=("smoke", "full"))
@@ -194,16 +204,22 @@ def main():
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
         tree = snapshot(work, "treedb", pins["tree-db/treedb"])
-        fork = snapshot(work, "goany", compiler)
-        tool = work / "goany-cli"
-        run(fork, "make", "-C", "compiler/astyle", "-f", "Makefile.cgo", cgo=True)
-        run(fork, "go", "build", "-mod=readonly", "-o", tool, "./cmd", cgo=True)
+        tool, fork = compiler_at(work, compiler)
         libraries(work, tree, tool)
         controls(work, tree, tool, fork, args.bench)
         if args.bench:
             from bench import benchmark
+            revisions = dict(treedb=pins["tree-db/treedb"], goany=compiler)
+            baseline = None
+            if args.bench == "full":
+                prior = (HERE.parent / "manifests/previous.txt").read_text().strip()
+                revisions["previous"] = prior
+                previous = work / "previous"
+                previous.mkdir()
+                baseline = compiler_at(previous, prior)
+                controls(previous, tree, *baseline, measure=True)
             benchmark(run, work, tree, tool, fork, EXPORTS, args.bench == "full",
-                      dict(treedb=pins["tree-db/treedb"], goany=compiler))
+                      revisions, baseline)
 
 
 if __name__ == "__main__":

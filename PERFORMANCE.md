@@ -72,3 +72,9 @@ scoring of a prepared graph three times using Go benchmarks. Each result is
 one operation. Timings include type loading where applicable. Allocation
 accounting covers the Go test process, excluding child tools. The archive,
 network, output serialization and native clients are outside these numbers.
+
+The full run builds the [previous compiler](manifests/previous.txt) and runs
+the same program correctness checks. On the escape workload, old and old-refs
+are included in the same trial rotation as the current binaries. Use the raw
+per-seed times to compare old with cpp and old-refs with cpp-refs. Only update
+this pin when choosing the comparison for a new compiler change.
