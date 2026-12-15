@@ -88,6 +88,12 @@ passes slice descriptors without copying the elements. All modes must pass
 the same output checks. These comparisons measure a compiler option. The
 old versus current escape controls separately measure a compiler change.
 
+The separate rust-refs-noslp control recompiles the same generated Rust
+library with `-O -C no-vectorize-slp`. The caller keeps its original flags.
+This disables LLVM grouping independent scalar operations into vector
+instructions. Compare it to rust-refs at both lengths. It is an experiment
+on this CPU and compiler version. The normal Rust comparison still uses -O.
+
 An extra untimed pass uses the first recorded seed. Go counts process-wide
 mallocs and allocated bytes using runtime.ReadMemStats. Separate C++ probes
 count ordinary scalar operator new requests, including vector storage, and

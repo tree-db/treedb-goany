@@ -28,7 +28,7 @@ class ReportTest(unittest.TestCase):
                 if name == "escape":
                     clients.update(("old", "old-refs"))
                 elif name.startswith("dot"):
-                    clients.update(("rust", "rust-refs"))
+                    clients.update(("rust", "rust-refs", "rust-refs-noslp"))
                 self.assertEqual(set(work["summary"]), clients)
                 samples = work["samples"]
                 self.assertEqual(len(samples), 9)
