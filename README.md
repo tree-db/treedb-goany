@@ -50,3 +50,35 @@ which reach the baseline
 Diagnostic positions cover the function declaration, including its signature and
 nested literals. A direct-eligible function cleared these local checks.
 Backend behavior requires separate execution evidence.
+
+## Call dependencies and scorecard
+
+```sh
+go run ./cmd/treedb-goany scorecard -repo /path/to/clean/treedb
+go run ./cmd/treedb-goany explain -repo /path/to/clean/treedb -function 'treedb.dev/engine/page.ValueLogFileID'
+```
+
+Use an exact function ID from `census` for `explain`. The dependency analysis
+follows statically resolved Go calls within the selected module, including
+private callees, concrete methods, imported module-local helpers and generic
+instantiations. A bodyless declaration, a call outside this module, or an
+unresolved function value or interface call counts as a native boundary.
+Functions with no reachable blocker in this model count as call-graph eligible.
+The explanation gives one shortest witness per class with physical call sites
+and the terminating reason. Cycles inherit any reachable blocker and require
+no special-case recursion depth limit.
+
+The scorecard ranks each class by the number of distinct functions whose only
+reachable blockers belong to it. Each row shows how many blocked functions and
+native boundaries would remain after removing that class alone. External call
+targets and their observed call sites are listed by symbol. The ranking
+estimates the effect of full support for a class under the modeled conditions.
+It does not measure portability or implementation effort.
+
+The analysis includes syntactic call sites in dead branches and attributes
+nested literals to their enclosing declaration. It does not perform points-to
+analysis, inspect dependency bodies, propagate type-only dependencies, or
+model initialization, global state, runtime effects or backend-specific
+semantics. Generated libraries require native differential verification.
+
+See [reports](reports/README.md) for the scorecard reproduction command.

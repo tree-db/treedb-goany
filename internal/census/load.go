@@ -192,11 +192,11 @@ func functionID(f *types.Func) string {
 	name := f.Name()
 	recv := f.Signature().Recv()
 	if recv != nil {
-		typ := recv.Type()
+		typ := types.Unalias(recv.Type())
 		if ptr, ok := typ.(*types.Pointer); ok {
-			typ = ptr.Elem()
+			typ = types.Unalias(ptr.Elem())
 		}
-		if named, ok := types.Unalias(typ).(*types.Named); ok {
+		if named, ok := typ.(*types.Named); ok {
 			name = named.Obj().Name() + "." + name
 		}
 	}

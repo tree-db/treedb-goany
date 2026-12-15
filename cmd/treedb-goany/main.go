@@ -24,26 +24,49 @@ func main() {
 }
 
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
-	if len(args) == 0 || args[0] != "census" {
-		return fmt.Errorf("usage: treedb-goany census -repo TREE_DB_CHECKOUT")
+	const usage = "usage: treedb-goany census|scorecard|explain -repo TREE_DB_CHECKOUT [-function ID for explain]"
+	if len(args) == 0 {
+		return fmt.Errorf("%s", usage)
+	}
+	command := args[0]
+	switch command {
+	case "census", "scorecard", "explain":
+	default:
+		return fmt.Errorf("%s", usage)
 	}
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	repo := flags.String("repo", "", "clean TreeDB Git checkout containing the pinned revision")
+	function := ""
+	if command == "explain" {
+		flags.StringVar(&function, "function", "", "exact ID from census output")
+	}
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
 	}
-	if *repo == "" || flags.NArg() != 0 {
-		return fmt.Errorf("usage: treedb-goany census -repo TREE_DB_CHECKOUT")
+	if *repo == "" || flags.NArg() != 0 || (command == "explain" && function == "") {
+		return fmt.Errorf("%s", usage)
 	}
 	pins, err := manifests.Pinned()
 	if err != nil {
 		return err
 	}
-	var report census.Report
+	var report any
 	err = source.WithSnapshot(ctx, *repo, pins.Engine, func(dir string) error {
-		var err error
-		report, err = census.Scan(ctx, dir, pins.Engine, pins.Compiler)
+		if command == "census" {
+			result, err := census.Scan(ctx, dir, pins.Engine, pins.Compiler)
+			report = result
+			return err
+		}
+		analysis, err := census.Analyze(ctx, dir, pins.Engine, pins.Compiler)
+		if err != nil {
+			return err
+		}
+		if command == "scorecard" {
+			report = analysis.Scorecard()
+			return nil
+		}
+		report, err = analysis.Explain(function)
 		return err
 	})
 	if err != nil {
