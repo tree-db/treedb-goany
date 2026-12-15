@@ -27,6 +27,8 @@ class ReportTest(unittest.TestCase):
                 clients = {"go", "cpp", "rust"} if name in libraries else {"go", "cpp", "cpp-refs", "js"}
                 if name == "escape":
                     clients.update(("old", "old-refs"))
+                elif name.startswith("dot"):
+                    clients.update(("rust", "rust-refs"))
                 self.assertEqual(set(work["summary"]), clients)
                 samples = work["samples"]
                 self.assertEqual(len(samples), 9)

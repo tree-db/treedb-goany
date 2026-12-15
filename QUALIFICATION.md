@@ -21,7 +21,7 @@ those commits. No inputs are read from the mirrors' working files.
 | `ValueLogFileID`, `IsValueLogFileID`, `ValueLogSegmentID` | C++17 header and Rust crate | File markers, including both sides of the high bit |
 | `ValuePtrMarkGrouped`, `ValuePtrRecordLength`, `ValuePtrSubIndex` | Same libraries, including transitive helpers | All 256 sub-indices, four lengths and a separate mixed-word timing loop |
 | `appendEscaped` | C++20 and JS programs | Output length and every byte for 256 keys |
-| `DotFloat32Scalar` | C++20 and JS programs | Equal and unequal lengths, plus JS cancellation |
+| `DotFloat32Scalar` | C++17, Rust and JS programs | Equal and unequal lengths, plus JS cancellation |
 
 Only the first two rows are library exports. The [compiler contract](https://github.com/tree-db/goany/blob/b0c9ae60343b710b6965adff926b4e18f69d3e7f/LIBRARY.md)
 covers unsigned scalars, booleans, flat records and direct calls. A manifest
@@ -54,7 +54,7 @@ Ordinary program controls separately extract appendEscaped from the original
 MVCC codec and copy the scalar dot product from internal/vectorops. Each
 control is compared with Go compiled from the same fixture. They cover the
 256 possible interior key bytes on C++ and JavaScript, all 129 equal lengths
-from 0 through 128 plus 128 unequal length pairs on C++ and JavaScript, and a float32
+from 0 through 128 plus 128 unequal length pairs on C++17, Rust and JavaScript, and a float32
 cancellation in JavaScript. Each dot case prints both input lengths followed by its result. The dot control uses integer-valued
 inputs and disables C++ multiply-add contraction. These cases do not establish
 general numerical or storage compatibility.

@@ -109,7 +109,7 @@ for i:=0;i<256;i++ {
  fmt.Println(len(buf))
  for j:=0;j<len(buf);j++ { fmt.Println(int(buf[j])) }
 }"""),
-    "dot": (257, ("cpp", "js"), """
+    "dot": (257, ("cpp", "js", "rust"), """
 for n:=0;n<129;n++ {
  a:=make([]float32,n)
  b:=make([]float32,n)
@@ -164,17 +164,23 @@ def controls(work, tree, tool, fork, measure=False):
         labels = list(backends)
         if measure and "cpp" in labels:
             labels.append("cpp-refs")
+        if measure and "rust" in labels:
+            labels.append("rust-refs")
         for label in labels:
             backend = label.split("-")[0]
-            flags = ["-optimize-refs"] if label == "cpp-refs" else []
+            flags = ["-optimize-refs"] if label.endswith("-refs") else []
             out = work / (name + "-" + label)
             out.mkdir()
             run(out, tool, "-source", src, "-backend", backend,
                 "-graphics-runtime=none", "-output", out / "program", *flags)
             cmd = ["node", "program.js"]
             if backend == "cpp":
-                run(out, "g++", "-std=c++20", "-O2", "-ffp-contract=off",
+                std = "-std=c++17" if name == "dot" else "-std=c++20"
+                run(out, "g++", std, "-O2", "-ffp-contract=off",
                     "-I", fork / "runtime/std/cpp", "program.cpp", "-o", "program")
+                cmd = ["./program"]
+            elif backend == "rust":
+                run(out, "rustc", "--edition=2021", "-O", "program.rs", "-o", "program")
                 cmd = ["./program"]
             compare_run(out, name + "-" + label, cmd, count, expected)
 

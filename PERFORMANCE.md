@@ -68,7 +68,9 @@ call. The second must return the same result. Each measured call processes
 the seed. Escape includes key construction and reading each output byte.
 Dot reuses the vectors across rows, changing one element per row.
 JavaScript includes any remaining JIT work. One warm call does not guarantee
-a steady state. Both C++20 builds use -O2 -ffp-contract=off. The refs build
+a steady state. C++ uses -O2 -ffp-contract=off with C++17 for dot and C++20 for
+escape. For dot, rustc -O compiles the generated program as a separate rlib
+linked to the timer. Rust allocations are unmeasured. The refs build
 enables Goany's -optimize-refs. Its output must pass the same checks.
 
 An extra untimed pass uses the first recorded seed. Go counts process-wide

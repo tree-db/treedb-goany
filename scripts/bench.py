@@ -121,13 +121,16 @@ def program_trials(run, work, tool, fork, name, count, full, baseline):
     configs = [("cpp", "cpp", (), tool, fork),
                ("cpp-refs", "cpp", ("-optimize-refs",), tool, fork),
                ("js", "js", (), tool, fork)]
+    if fixture == "dot":
+        configs.extend([("rust", "rust", (), tool, fork),
+                        ("rust-refs", "rust", ("-optimize-refs",), tool, fork)])
     if baseline and name == "escape":
         configs.extend([("old", "cpp", (), *baseline),
                         ("old-refs", "cpp", ("-optimize-refs",), *baseline)])
     for label, backend, flags, compiler, runtime in configs:
         out = work / (name + "-" + label)
         out.mkdir(exist_ok=True)
-        path = out / ("program." + backend)
+        path = out / ("program." + ("rs" if backend == "rust" else backend))
         path.unlink(missing_ok=True)
         elapsed = []
         for _ in range(count + 1):
@@ -137,12 +140,19 @@ def program_trials(run, work, tool, fork, name, count, full, baseline):
             elapsed.append(time.perf_counter_ns() - start)
         metadata[label] = dict(ns=elapsed[1:], bytes=path.stat().st_size)
         if backend == "cpp":
-            compile_cmd = ["g++", "-std=c++20", "-O2", "-ffp-contract=off", "-I.",
+            std = "-std=c++17" if fixture == "dot" else "-std=c++20"
+            compile_cmd = ["g++", std, "-O2", "-ffp-contract=off", "-I.",
                            "-I", runtime / "runtime/std/cpp", PERF / "timer.cpp"]
             run(out, *compile_cmd, "-o", "timer")
             cmds[label] = [out / "timer"]
             run(out, *compile_cmd, "-DALLOCATION_PROBE", PERF / "alloc.cpp", "-o", "alloc")
             probes[label] = [out / "alloc"]
+        elif backend == "rust":
+            run(out, "rustc", "--edition=2021", "-O", "--crate-type=rlib", path,
+                "--crate-name", "program", "-o", "libprogram.rlib")
+            run(out, "rustc", "--edition=2021", "-O", "--extern", "program=libprogram.rlib",
+                PERF / "timer.rs", "-o", "timer")
+            cmds[label] = [out / "timer"]
         else:
             js = out / "measured.js"
             js.write_text(path.read_text() + "\n" + (PERF / "timer.js").read_text())
