@@ -122,6 +122,9 @@ func unpack(src io.Reader, dir string) error {
 		}
 		path := filepath.Join(dir, name)
 		switch entry.Typeflag {
+		case tar.TypeXGlobalHeader:
+			// Git stores the commit ID here. This is archive metadata.
+			continue
 		case tar.TypeDir:
 			err = os.MkdirAll(path, 0o755)
 		case tar.TypeReg:
