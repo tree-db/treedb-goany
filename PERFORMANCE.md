@@ -11,9 +11,15 @@ Run `bash scripts/qualify.sh --bench smoke` to compile the performance
 clients and check their outputs. CI runs this short form. For a decision, use
 a quiet Linux amd64 host, pin to an available logical CPU and run
 
-```sh
-GOMAXPROCS=1 taskset -c 4 bash scripts/qualify.sh --bench full | tee /tmp/qualification.log
-sed -n 's/^BENCH //p' /tmp/qualification.log > /tmp/measurements.json
+```bash
+(
+  set -euo pipefail
+  out=$(mktemp -d)
+  echo "Writing to $out"
+  GOMAXPROCS=1 taskset -c 4 bash scripts/qualify.sh --bench full | tee "$out/qualification.log"
+  sed -n 's/^BENCH //p' "$out/qualification.log" | python3 -m json.tool > "$out/samples.tmp"
+  mv "$out/samples.tmp" "$out/measurements.json"
+)
 ```
 
 Choose a CPU in the host's allowed set. The JSON records the actual affinity,

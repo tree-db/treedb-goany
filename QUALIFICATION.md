@@ -14,6 +14,29 @@ their identities and stages Git archives. To use local mirrors, set
 `GOANY_SRC` and `TREEDB_SRC` to absolute paths of Git repositories containing
 those commits. No inputs are read from the mirrors' working files.
 
+## What can be reused today?
+
+| Input | Verified path | Evidence |
+|---|---|---|
+| `ValueLogFileID`, `IsValueLogFileID`, `ValueLogSegmentID` | C++17 header and Rust crate | File markers, including both sides of the high bit |
+| `ValuePtrMarkGrouped`, `ValuePtrRecordLength`, `ValuePtrSubIndex` | Same libraries, including transitive helpers | All 256 sub-indices, four lengths and a separate mixed-word timing loop |
+| `appendEscaped` | C++20 and JS programs | Output length and every byte for 256 keys |
+| `DotFloat32Scalar` | C++20 and JS programs | Equal and unequal lengths, plus JS cancellation |
+
+Only the first two rows are library exports. The [compiler contract](https://github.com/tree-db/goany/blob/ffc3007c4c2bed0369301f6eb6ad4ecae555c19b/LIBRARY.md)
+covers unsigned scalars, booleans, flat records and direct calls. A manifest
+can replace a reachable scalar helper with a separately supplied native
+implementation. That boundary requires its own correctness tests. The program
+controls still need slice, loop and ownership support before they can become
+library exports. No C backend or shared ABI is qualified.
+
+The [census](reports/scorecard.json) found 7,299 of 36,041 declarations
+without a modeled call-graph blocker. It cannot predict how many will compile.
+External calls alone account for 11,539 excluded declarations with no other
+modeled blocker. Prioritize a specific caller and its reachable helpers before
+adding bindings. Test observable behavior and verify the cost of crossing the
+boundary on that caller.
+
 ## What passes mean
 
 The native library test copies engine/page/value_log.go and value_ptr_flags.go
