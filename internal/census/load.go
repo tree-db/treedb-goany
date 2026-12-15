@@ -90,7 +90,7 @@ func load(ctx context.Context, dir, engine, compiler string) (inventory, error) 
 		Mode:    packages.LoadSyntax | packages.NeedModule,
 		Env: append(os.Environ(),
 			"GOOS="+build.GOOS, "GOARCH="+build.GOARCH, "GOAMD64="+build.GOAMD64,
-			"CGO_ENABLED=0", "GOFLAGS=-mod=readonly", "GOENV=off", "GOWORK=off",
+			"CGO_ENABLED=0", "GOFLAGS=-mod=readonly -trimpath", "GOENV=off", "GOWORK=off",
 			"GOEXPERIMENT=", "GOPACKAGESDRIVER=off"),
 	}
 	version := exec.CommandContext(ctx, "go", "env", "GOVERSION")

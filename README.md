@@ -14,7 +14,7 @@ on completion. The small native Go fixture in
 [internal/reference](internal/reference) provides a deterministic arithmetic
 reference for bringing up the testbed.
 
-Run the tests from the repository root with Go 1.26.0 on Linux.
+Run the tests from the repository root with Go 1.26.3 on Linux.
 
 ```sh
 go vet ./...
@@ -30,7 +30,7 @@ go run ./cmd/treedb-goany census -repo /path/to/clean/treedb > census.json
 The census loads `./...` from the pinned module with build-selected syntax and
 Go types under `linux/amd64`, `GOAMD64=v1`, `CGO_ENABLED=0`, default build
 tags and no workspace overrides. It reports the Go toolchain version. Use
-Go 1.26.0 to reproduce the reference build selection. Load and type-check errors
+Go 1.26.3 to reproduce the reference build selection. Load and type-check errors
 fail the command before it writes JSON.
 
 The denominator counts declared functions and methods, including `init` and

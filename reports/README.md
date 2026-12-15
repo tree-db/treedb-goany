@@ -1,6 +1,6 @@
 # Census evidence
 
-Generate the scorecard from the root of this repository with Go 1.26.0 and a
+Generate the scorecard from the root of this repository with Go 1.26.3 and a
 clean TreeDB checkout containing the pinned commit.
 
 ```sh
