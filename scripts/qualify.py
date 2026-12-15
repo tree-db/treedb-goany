@@ -15,7 +15,9 @@ EXPORTS = ("ValueLogFileID,IsValueLogFileID,ValueLogSegmentID,"
 
 
 def run(cwd, *cmd, data=b"", cgo=False):
-    env = dict(os.environ, CGO_ENABLED="1" if cgo else "0", GOWORK="off",
+    env = {k:v for k,v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_ATTR_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+               GIT_CONFIG_NOSYSTEM="1", CGO_ENABLED="1" if cgo else "0", GOWORK="off",
                GIT_OPTIONAL_LOCKS="0", GIT_NO_REPLACE_OBJECTS="1")
     result = subprocess.run(cmd, input=data, stdout=subprocess.PIPE,
                             cwd=cwd, env=env, timeout=300)
@@ -43,7 +45,7 @@ def snapshot(work, name, sha):
     run(repo, "git", "fetch", "-q", "--no-tags", "--depth=1", remote, sha)
     verify(name, (sha + "\n").encode(), run(repo, "git", "rev-parse", "FETCH_HEAD^{commit}"))
     target.mkdir()
-    run(target, "tar", "-xf", "-", data=run(repo, "git", "archive", sha))
+    run(target, "tar", "-xf", "-", data=run(repo, "git", "-c", "core.attributesFile=" + os.devnull, "archive", sha))
     print(name, sha, flush=True)
     return target
 
@@ -158,10 +160,13 @@ def main():
     if (len(lines) != 2 or set(pins) != {"tree-db/goany", "tree-db/treedb"}
             or not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in pins.values())):
         raise ValueError("invalid revision manifest")
+    compiler = (HERE.parent / "manifests/native.txt").read_text().strip()
+    if not re.fullmatch("[0-9a-f]{40}", compiler):
+        raise ValueError("invalid native compiler commit")
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
         tree = snapshot(work, "treedb", pins["tree-db/treedb"])
-        fork = snapshot(work, "goany", pins["tree-db/goany"])
+        fork = snapshot(work, "goany", compiler)
         tool = work / "goany-cli"
         run(fork, "make", "-C", "compiler/astyle", "-f", "Makefile.cgo", cgo=True)
         run(fork, "go", "build", "-mod=readonly", "-o", tool, "./cmd", cgo=True)

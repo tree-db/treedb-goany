@@ -6,7 +6,9 @@ Python 3.10+, Go 1.26.3, Make, a C++20 toolchain (g++), stable rustc and Node
 disabled. Missing tools, generation or compilation errors, output drift and
 differential mismatches fail the command.
 
-The run uses the full Git IDs in [the manifest](manifests/revisions.txt).
+The run uses the [TreeDB commit](manifests/revisions.txt) shared with the census
+and the [native compiler commit](manifests/native.txt) from tree-db/goany.
+The static census keeps its original compiler baseline for comparison.
 It fetches those commits from GitHub into temporary repositories, verifies
 their identities and stages Git archives. To use local mirrors, set
 `GOANY_SRC` and `TREEDB_SRC` to absolute paths of Git repositories containing
