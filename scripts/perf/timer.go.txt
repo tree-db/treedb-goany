@@ -1,0 +1,23 @@
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	var name string
+	var seed, rows int
+	if _, err := fmt.Scan(&name, &seed, &rows); err != nil {
+		panic(err)
+	}
+	seed &= 65535
+	warm := workload(seed, rows)
+	start := time.Now()
+	sum := workload(seed, rows)
+	elapsed := time.Since(start)
+	if warm != sum {
+		panic("unstable workload")
+	}
+	fmt.Println(sum, elapsed.Nanoseconds())
+}

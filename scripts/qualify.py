@@ -197,7 +197,7 @@ def main():
         controls(work, tree, tool, fork)
         if args.bench:
             from bench import benchmark
-            benchmark(run, work, tree, tool, EXPORTS, args.bench == "full",
+            benchmark(run, work, tree, tool, fork, EXPORTS, args.bench == "full",
                       dict(treedb=pins["tree-db/treedb"], goany=compiler))
 
 

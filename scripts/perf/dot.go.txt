@@ -1,0 +1,18 @@
+package main
+
+import "fixture.local/test/vectorops"
+
+func workload(seed, rows int) int {
+	a := make([]float32, 64)
+	b := make([]float32, 64)
+	for i := 0; i < len(a); i++ {
+		a[i] = float32(i % 11)
+		b[i] = float32(i % 7)
+	}
+	sum := 0
+	for i := 0; i < rows; i++ {
+		a[1] = float32((seed + i) & 255)
+		sum += int(vectorops.DotFloat32Scalar(a, b))
+	}
+	return sum
+}

@@ -77,7 +77,7 @@ def generation(run, work, tool, exports, count):
     return result
 
 
-def benchmark(run, work, tree, tool, exports, full, pins):
+def benchmark(run, work, tree, tool, fork, exports, full, pins):
     count = 9 if full else 1
     rows = 1 << (24 if full else 16)
     shutil.copyfile(PERF / "page.go.txt", work / "bench.go")
@@ -94,4 +94,46 @@ def benchmark(run, work, tree, tool, exports, full, pins):
     report["generation"] = generation(run, work, tool, exports, count)
     report["workloads"] = {mode: trials(run, work, mode, cmds, rows, count)
                            for mode in ("id", "ptr", "both")}
+    for name in ("escape", "dot"):
+        report["workloads"][name] = program_trials(run, work, tool, fork, name, count, full)
+    if full:
+        report["census"] = run(HERE.parent, "env", f"CENSUS_ARCHIVE={tree}", "go", "test",
+                               "-run=^$", "-bench=^BenchmarkPinned$", "-benchmem", "-benchtime=1x",
+                               "-count=3", "./internal/census").decode().splitlines()
     print("BENCH", json.dumps(report), flush=True)
+
+
+def program_trials(run, work, tool, fork, name, count, full):
+    # Reuse the already verified unmodified TreeDB helpers. Only the driver changes.
+    src = work / name
+    shutil.copyfile(PERF / f"{name}.go.txt", src / "workload.go")
+    shutil.copyfile(PERF / "timer.go.txt", src / "main.go")
+    go = src / "reference"
+    run(src, "go", "build", "-mod=readonly", "-o", go, ".")
+    (src / "main.go").write_text('package main\nfunc main(){ workload(1, 1) }\n')
+    cmds = {"go": [go]}
+    metadata = {}
+    for backend in ("cpp", "js"):
+        out = work / (name + "-" + backend)
+        out.mkdir(exist_ok=True)
+        path = out / ("program." + backend)
+        path.unlink(missing_ok=True)
+        elapsed = []
+        for _ in range(count + 1):
+            start = time.perf_counter_ns()
+            run(out, tool, "-source", src, "-backend", backend,
+                "-graphics-runtime=none", "-output", out / "program")
+            elapsed.append(time.perf_counter_ns() - start)
+        metadata[backend] = dict(ns=elapsed[1:], bytes=path.stat().st_size)
+        if backend == "cpp":
+            run(out, "g++", "-std=c++20", "-O2", "-ffp-contract=off", "-I.",
+                "-I", fork / "runtime/std/cpp", PERF / "timer.cpp", "-o", "timer")
+            cmds[backend] = [out / "timer"]
+        else:
+            js = out / "measured.js"
+            js.write_text(path.read_text() + "\n" + (PERF / "timer.js").read_text())
+            cmds[backend] = ["node", js]
+    # Deliberately use an incomplete final 256-row period so seeds change the total.
+    result = trials(run, work, name, cmds, (524288 if full else 4096) + 11, count)
+    result["generation"] = metadata
+    return result
