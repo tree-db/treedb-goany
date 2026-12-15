@@ -1,5 +1,12 @@
 # Performance review
 
+[Latest measurements](reports/performance.md) include the current decision,
+allocation analysis and remaining performance gaps. When changing a pin,
+refresh both reports and the raw measurements from the same full run.
+Run `python3 scripts/check_report.py` to verify pins, trial coverage and
+the timing summaries in the JSON. CI checks these separately so that a stale
+report never prevents collecting new samples.
+
 Run `bash scripts/qualify.sh --bench smoke` to compile the performance
 clients and check their outputs. CI runs this short form. For a decision, use
 a quiet Linux amd64 host, pin to an available logical CPU and run
@@ -47,7 +54,7 @@ No native helper execution cost is inferred from those generation samples.
 
 ### Ordinary programs
 
-The MVCC escape and 64-element dot product controls are separate from library
+The MVCC escape and 8- and 64-element dot product controls are separate from library
 mode. Each uses a Go driver that is also transpiled by Goany. A native timer
 calls the generated workload twice in the same process, discarding the first
 call. The second must return the same result. Each measured call processes

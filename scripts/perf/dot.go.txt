@@ -3,8 +3,8 @@ package main
 import "fixture.local/test/vectorops"
 
 func workload(seed, rows int) int {
-	a := make([]float32, 64)
-	b := make([]float32, 64)
+	a := make([]float32, VECTOR_LENGTH)
+	b := make([]float32, VECTOR_LENGTH)
 	for i := 0; i < len(a); i++ {
 		a[i] = float32(i % 11)
 		b[i] = float32(i % 7)

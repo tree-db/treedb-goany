@@ -31,14 +31,13 @@ Ordinary program controls separately extract appendEscaped from the original
 MVCC codec and copy the scalar dot product from internal/vectorops. Each
 control is compared with Go compiled from the same fixture. They cover the
 256 possible interior key bytes on C++ and JavaScript, all 129 equal lengths
-from 0 through 128 plus 128 unequal length pairs on C++, and a float32
-cancellation in JavaScript. Each dot case prints both input lengths followed by its result. The C++ dot control uses integer-valued
-inputs and disables multiply-add contraction. These cases do not establish
+from 0 through 128 plus 128 unequal length pairs on C++ and JavaScript, and a float32
+cancellation in JavaScript. Each dot case prints both input lengths followed by its result. The dot control uses integer-valued
+inputs and disables C++ multiply-add contraction. These cases do not establish
 general numerical or storage compatibility.
 
 Each rate is one invocation including process startup, formatting and pipes.
-This is a smoke measurement. No cross-runtime allocator instrumentation or
-prior library baseline exists. Reported rates cannot establish a speedup.
+This is a smoke measurement. Separate allocation probes cover Go and C++ in benchmark mode. Reported rates cannot establish a speedup.
 
 See the [recorded Linux results](reports/native.md) for inputs and output digests.
 

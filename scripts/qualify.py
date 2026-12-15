@@ -109,7 +109,7 @@ for i:=0;i<256;i++ {
  fmt.Println(len(buf))
  for j:=0;j<len(buf);j++ { fmt.Println(int(buf[j])) }
 }"""),
-    "dot": (257, ("cpp",), """
+    "dot": (257, ("cpp", "js"), """
 for n:=0;n<129;n++ {
  a:=make([]float32,n)
  b:=make([]float32,n)

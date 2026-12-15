@@ -90,5 +90,5 @@ See [reports](reports/README.md) for the scorecard reproduction command.
 
 ## Performance
 
-Use [the performance protocol](PERFORMANCE.md) for matched Go, C++ and Rust
+See the [measured results](reports/performance.md) and use [the performance protocol](PERFORMANCE.md) for matched Go, C++ and Rust
 workloads, program controls, allocation probes and census costs.

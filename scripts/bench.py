@@ -94,7 +94,7 @@ def benchmark(run, work, tree, tool, fork, exports, full, pins, baseline):
     report["generation"] = generation(run, work, tool, exports, count)
     report["workloads"] = {mode: trials(run, work, mode, cmds, rows, count)
                            for mode in ("id", "ptr", "both")}
-    for name in ("escape", "dot"):
+    for name in ("escape", "dot", "dot8"):
         report["workloads"][name] = program_trials(run, work, tool, fork, name, count, full, baseline)
     if full:
         report["census"] = run(HERE.parent, "env", f"CENSUS_ARCHIVE={tree}", "go", "test",
@@ -105,8 +105,12 @@ def benchmark(run, work, tree, tool, fork, exports, full, pins, baseline):
 
 def program_trials(run, work, tool, fork, name, count, full, baseline):
     # Reuse the already verified unmodified TreeDB helpers. Only the driver changes.
-    src = work / name
-    shutil.copyfile(PERF / f"{name}.go.txt", src / "workload.go")
+    fixture = "dot" if name == "dot8" else name
+    src = work / fixture
+    driver = (PERF / f"{fixture}.go.txt").read_text()
+    if fixture == "dot":
+        driver = driver.replace("VECTOR_LENGTH", "8" if name == "dot8" else "64")
+    (src / "workload.go").write_text(driver)
     shutil.copyfile(PERF / "timer.go.txt", src / "main.go")
     go = src / "reference"
     run(src, "go", "build", "-mod=readonly", "-o", go, ".")
