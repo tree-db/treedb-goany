@@ -48,7 +48,7 @@ func observe(a, b []float32) float32 {
 func main() {
     for trial := 0; trial <= 9; trial++ {
         row = 0
-        workload((0x913db37 + trial*0x9e3779b1) & 0xffffffff, 10*VECTOR_LENGTH)
+        workload((0x913db37 + trial*0x9e3779b1) & 65535, 10*VECTOR_LENGTH)
         if row != 10*VECTOR_LENGTH { panic("unexpected number of dot calls") }
     }
 }
