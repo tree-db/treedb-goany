@@ -20,3 +20,33 @@ Run the tests from the repository root with Go 1.26.0 on Linux.
 go vet ./...
 go test ./...
 ```
+
+## Function census
+
+```sh
+go run ./cmd/treedb-goany census -repo /path/to/clean/treedb > census.json
+```
+
+The census loads `./...` from the pinned module with build-selected syntax and
+Go types under `linux/amd64`, `GOAMD64=v1`, `CGO_ENABLED=0`, default build
+tags and no workspace overrides. It reports the Go toolchain version. Use
+Go 1.26.0 to reproduce the reference build selection. Load and type-check errors
+fail the command before it writes JSON.
+
+The denominator counts declared functions and methods, including `init` and
+bodyless declarations. Tests, generated test mains, function literals and
+dependency packages do not contribute to the denominator. Method IDs contain
+the package import path, receiver name and method name. Repeated `init` and
+blank declarations use a source position suffix. Locations use physical paths
+relative to the archive root.
+
+The direct screen covers fixed arrays, channel types, sends and select
+statements, goroutine statements, and labeled branches and fallthrough. These
+match the baseline
+[Goany syntax checker](https://github.com/tree-db/goany/blob/465a93b00fe1aebee718f09a09c3aec3cf6f8e08/compiler/syntax_checker.go#L77-L129).
+It also flags channel receive and range operations and bodyless declarations,
+which reach the baseline
+[unguarded Goany body traversal](https://github.com/tree-db/goany/blob/465a93b00fe1aebee718f09a09c3aec3cf6f8e08/compiler/base_pass.go#L818-L826).
+Diagnostic positions cover the function declaration, including its signature and
+nested literals. A direct-eligible function cleared these local checks.
+Backend behavior requires separate execution evidence.
