@@ -23,7 +23,7 @@ those commits. No inputs are read from the mirrors' working files.
 | `appendEscaped` | C++20 and JS programs | Output length and every byte for 256 keys |
 | `DotFloat32Scalar` | C++17, Rust and JS programs | Equal and unequal lengths, plus JS cancellation |
 
-Only the first two rows are library exports. The [compiler contract](https://github.com/tree-db/goany/blob/c7078561833c5714e20eec82070bbe79b46063a2/LIBRARY.md)
+Only the first two rows are library exports. The [compiler contract](https://github.com/tree-db/goany/blob/93e45b05c87e1c3023df38fd9b1dd3e8c15715f2/LIBRARY.md)
 covers unsigned scalars, booleans, flat records and direct calls. A manifest
 can replace a reachable scalar helper with a separately supplied native
 implementation. That boundary requires its own correctness tests. The program
