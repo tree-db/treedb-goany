@@ -141,7 +141,7 @@ def verify_dot_lengths(output):
         raise ValueError("dot oracle must cover all equal and unequal length pairs")
 
 
-def controls(work, tree, tool, fork):
+def controls(work, tree, tool, fork, measure=False):
     for name, (count, backends, body) in PROGRAMS.items():
         src = work / name
         module(src)
@@ -161,17 +161,22 @@ def controls(work, tree, tool, fork):
             verify_dot_lengths(expected)
         if name == "precision":
             verify("cancellation oracle", b"0\n", expected)
-        for backend in backends:
-            out = work / (name + "-" + backend)
+        labels = list(backends)
+        if measure and "cpp" in labels:
+            labels.append("cpp-refs")
+        for label in labels:
+            backend = label.split("-")[0]
+            flags = ["-optimize-refs"] if label == "cpp-refs" else []
+            out = work / (name + "-" + label)
             out.mkdir()
             run(out, tool, "-source", src, "-backend", backend,
-                "-graphics-runtime=none", "-output", out / "program")
+                "-graphics-runtime=none", "-output", out / "program", *flags)
             cmd = ["node", "program.js"]
             if backend == "cpp":
                 run(out, "g++", "-std=c++20", "-O2", "-ffp-contract=off",
                     "-I", fork / "runtime/std/cpp", "program.cpp", "-o", "program")
                 cmd = ["./program"]
-            compare_run(out, name + "-" + backend, cmd, count, expected)
+            compare_run(out, name + "-" + label, cmd, count, expected)
 
 
 def main():
@@ -194,7 +199,7 @@ def main():
         run(fork, "make", "-C", "compiler/astyle", "-f", "Makefile.cgo", cgo=True)
         run(fork, "go", "build", "-mod=readonly", "-o", tool, "./cmd", cgo=True)
         libraries(work, tree, tool)
-        controls(work, tree, tool, fork)
+        controls(work, tree, tool, fork, args.bench)
         if args.bench:
             from bench import benchmark
             benchmark(run, work, tree, tool, fork, EXPORTS, args.bench == "full",

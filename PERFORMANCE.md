@@ -1,0 +1,74 @@
+# Performance review
+
+Run `bash scripts/qualify.sh --bench smoke` to compile the performance
+clients and check their outputs. CI runs this short form. For a decision, use
+a quiet Linux amd64 host, pin to an available logical CPU and run
+
+```sh
+GOMAXPROCS=1 taskset -c 4 bash scripts/qualify.sh --bench full | tee /tmp/qualification.log
+sed -n 's/^BENCH //p' /tmp/qualification.log > /tmp/measurements.json
+```
+
+Choose a CPU in the host's allowed set. The JSON records the actual affinity,
+toolchains, revision pins, generation and runtime samples, binary sizes and
+census measurements. Host load, clock speed, cache state and scheduling can
+affect the results. Repeat the run when making a performance decision.
+Never gate CI on a timing from a shared runner.
+
+## Reading the data
+
+Each workload has one discarded pass and nine measured trials in the full
+run. The order rotates each trial. Each client receives the same seed and
+row count in a trial. A positive elapsed time, matching checksum and a
+different checksum for every seed are mandatory. Differential tests run first
+because a checksum alone can miss errors. Summary arrays contain minimum,
+median and maximum ns/row and the median of paired time ratios to Go. Lower
+is better. Keep the trial order when comparing changes. For each library
+workload, investigate a repeatable ratio above 1.05 before adding features.
+
+### Generated libraries
+
+Each trial computes 16,777,216 rows in one process per client. Input synthesis
+and checksum reduction are timed. Parsing, formatting, compilation and process
+startup are excluded. Successive words use a wrapping 32-bit multiply and add.
+The file ID case tags, tests and recovers an ID. The pointer case encodes a
+length and sub-index, then alternates between the encoded value and the raw
+word for decoding. The combined case does both. Optimizers may inline,
+simplify or vectorize the work. These numbers measure a complete loop, and
+cannot be divided into costs for individual calls.
+
+Go uses the original engine/page package with CGO off. The C++17 caller uses
+g++ -O3 and the generated header. The Rust caller links a separate optimized
+rlib using rustc -O without explicit LTO. Executable sizes include different
+runtimes and debug metadata. Generation samples time the CLI including
+loading the small selection and writing the result. The bound and plain
+variants use the same small bridge function to isolate manifest processing.
+No native helper execution cost is inferred from those generation samples.
+
+### Ordinary programs
+
+The MVCC escape and 64-element dot product controls are separate from library
+mode. Each uses a Go driver that is also transpiled by Goany. A native timer
+calls the generated workload twice in the same process, discarding the first
+call. The second must return the same result. Each measured call processes
+524,299 inputs. The incomplete final period makes the checksum sensitive to
+the seed. Escape includes key construction and reading each output byte.
+Dot reuses the vectors across rows, changing one element per row.
+JavaScript includes any remaining JIT work. One warm call does not guarantee
+a steady state. Both C++20 builds use -O2 -ffp-contract=off. The refs build
+enables Goany's -optimize-refs. Its output must pass the same checks.
+
+An extra untimed pass uses the first recorded seed. Go counts process-wide
+mallocs and allocated bytes using runtime.ReadMemStats. Separate C++ probes
+count ordinary scalar operator new requests, including vector storage, and
+requested bytes. These measures have different coverage and exclude stack
+objects. They are useful for detecting a copy in the loop. They do not measure
+RSS, peak live memory, allocator overhead or JavaScript heap traffic.
+
+### Analysis
+
+The full run repeats the pinned direct scan, analysis including scanning, and
+scoring of a prepared graph three times using Go benchmarks. Each result is
+one operation. Timings include type loading where applicable. Allocation
+accounting covers the Go test process, excluding child tools. The archive,
+network, output serialization and native clients are outside these numbers.

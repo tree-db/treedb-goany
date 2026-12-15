@@ -87,3 +87,8 @@ model initialization, global state, runtime effects or backend-specific
 semantics. Generated libraries require native differential verification.
 
 See [reports](reports/README.md) for the scorecard reproduction command.
+
+## Performance
+
+Use [the performance protocol](PERFORMANCE.md) for matched Go, C++ and Rust
+workloads, program controls, allocation probes and census costs.

@@ -41,3 +41,7 @@ This is a smoke measurement. No cross-runtime allocator instrumentation or
 prior library baseline exists. Reported rates cannot establish a speedup.
 
 See the [recorded Linux results](reports/native.md) for inputs and output digests.
+
+For paired in-process timings, compiler costs and allocation probes,
+see [the performance protocol](PERFORMANCE.md). The short CI check verifies
+that every benchmark client runs and agrees with Go.

@@ -113,8 +113,10 @@ def program_trials(run, work, tool, fork, name, count, full):
     (src / "main.go").write_text('package main\nfunc main(){ workload(1, 1) }\n')
     cmds = {"go": [go]}
     metadata = {}
-    for backend in ("cpp", "js"):
-        out = work / (name + "-" + backend)
+    probes = {"go": [go]}
+    for label, backend, flags in (("cpp", "cpp", ()), ("cpp-refs", "cpp", ("-optimize-refs",)),
+                                  ("js", "js", ())):
+        out = work / (name + "-" + label)
         out.mkdir(exist_ok=True)
         path = out / ("program." + backend)
         path.unlink(missing_ok=True)
@@ -122,18 +124,30 @@ def program_trials(run, work, tool, fork, name, count, full):
         for _ in range(count + 1):
             start = time.perf_counter_ns()
             run(out, tool, "-source", src, "-backend", backend,
-                "-graphics-runtime=none", "-output", out / "program")
+                "-graphics-runtime=none", "-output", out / "program", *flags)
             elapsed.append(time.perf_counter_ns() - start)
-        metadata[backend] = dict(ns=elapsed[1:], bytes=path.stat().st_size)
+        metadata[label] = dict(ns=elapsed[1:], bytes=path.stat().st_size)
         if backend == "cpp":
-            run(out, "g++", "-std=c++20", "-O2", "-ffp-contract=off", "-I.",
-                "-I", fork / "runtime/std/cpp", PERF / "timer.cpp", "-o", "timer")
-            cmds[backend] = [out / "timer"]
+            compile_cmd = ["g++", "-std=c++20", "-O2", "-ffp-contract=off", "-I.",
+                           "-I", fork / "runtime/std/cpp", PERF / "timer.cpp"]
+            run(out, *compile_cmd, "-o", "timer")
+            cmds[label] = [out / "timer"]
+            run(out, *compile_cmd, "-DALLOCATION_PROBE", PERF / "alloc.cpp", "-o", "alloc")
+            probes[label] = [out / "alloc"]
         else:
             js = out / "measured.js"
             js.write_text(path.read_text() + "\n" + (PERF / "timer.js").read_text())
             cmds[backend] = ["node", js]
     # Deliberately use an incomplete final 256-row period so seeds change the total.
     result = trials(run, work, name, cmds, (524288 if full else 4096) + 11, count)
+    first = result["samples"][0]
+    probe_input = f"alloc {first['seed']} {result['rows']}\n".encode()
+    result["allocations"] = {}
+    for label, cmd in probes.items():
+        checksum, calls, size = map(int, run(work, *cmd, data=probe_input).split())
+        if checksum != first["checksum"] or min(calls, size) < 0:
+            raise ValueError(f"invalid allocation probe for {label}")
+        result["allocations"][label] = dict(calls=calls, bytes=size)
+    print(name, result["allocations"], flush=True)
     result["generation"] = metadata
     return result
