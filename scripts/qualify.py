@@ -198,13 +198,16 @@ def compiler_at(work, sha):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bench", choices=("smoke", "full"))
+    parser.add_argument("--measured", action="store_true",
+                        help="replay the compiler used for the published measurements")
     args = parser.parse_args()
     lines = (HERE.parent / "manifests/revisions.txt").read_text().splitlines()
     pins = dict(line.split() for line in lines)
     if (len(lines) != 2 or set(pins) != {"tree-db/goany", "tree-db/treedb"}
             or not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in pins.values())):
         raise ValueError("invalid revision manifest")
-    compiler = (HERE.parent / "manifests/native.txt").read_text().strip()
+    manifest = "measured.txt" if args.measured else "native.txt"
+    compiler = (HERE.parent / "manifests" / manifest).read_text().strip()
     if not re.fullmatch("[0-9a-f]{40}", compiler):
         raise ValueError("invalid native compiler commit")
     with tempfile.TemporaryDirectory() as scratch:

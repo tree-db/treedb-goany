@@ -1,8 +1,12 @@
 # Performance review
 
 [Latest measurements](reports/performance.md) include the current decision,
-allocation analysis and remaining performance gaps. When changing a pin,
-refresh both reports and the raw measurements from the same full run.
+allocation analysis and remaining performance gaps. The published run uses
+[measured.txt](manifests/measured.txt). Pass `--measured` to reproduce that
+revision. The default evaluates [native.txt](manifests/native.txt). CI runs
+smoke checks on both when they differ. The current pin has no implied timing
+result. When publishing a full run, update the measured pin, both reports
+and the raw measurements together.
 Run `python3 scripts/check_report.py` to verify pins, trial coverage and
 the timing summaries in the JSON. CI checks these separately so that a stale
 report never prevents collecting new samples.

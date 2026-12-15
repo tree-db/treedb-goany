@@ -11,7 +11,7 @@ class ReportTest(unittest.TestCase):
         manifests, reports = root / "manifests", root / "reports"
         revisions = dict(line.split() for line in (manifests / "revisions.txt").read_text().splitlines())
         pins = dict(treedb=revisions["tree-db/treedb"],
-                    goany=(manifests / "native.txt").read_text().strip(),
+                    goany=(manifests / "measured.txt").read_text().strip(),
                     previous=(manifests / "previous.txt").read_text().strip())
         data = json.loads((reports / "measurements.json").read_text())
         self.assertEqual(data["pins"], pins)

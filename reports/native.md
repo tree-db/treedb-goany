@@ -1,7 +1,7 @@
 # Native qualification results
 
 Linux amd64, Go 1.26.3, GCC 15.2.0, rustc 1.93.1 and Node 22.15.0.
-Run [the qualification script](../QUALIFICATION.md) to repeat this check.
+Run [the qualification script](../QUALIFICATION.md) with `--measured` to repeat this check.
 
 The independent C++ and Rust clients returned all 1,280 reference rows with
 zero differences. Each generated library was identical across two generations.

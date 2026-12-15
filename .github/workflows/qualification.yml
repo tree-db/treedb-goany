@@ -24,4 +24,10 @@ jobs:
           node-version: 22
       - run: rustc --version && g++ --version
       - run: python3 scripts/check_report.py
-      - run: bash scripts/qualify.sh --bench smoke
+      - name: Check the current compiler
+        run: bash scripts/qualify.sh --bench smoke
+      - name: Replay the published compiler when the pins differ
+        run: |
+          if ! cmp -s manifests/native.txt manifests/measured.txt; then
+            bash scripts/qualify.sh --measured --bench smoke
+          fi

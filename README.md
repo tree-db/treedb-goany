@@ -8,8 +8,8 @@ the baseline used to assess existing restrictions.
 
 Run `bash scripts/qualify.sh` to compare generated C++ and Rust libraries
 with TreeDB in Go. [Native qualification](QUALIFICATION.md) uses a separate
-[compiler revision](manifests/native.txt) with library support. The census
-screens a broader set of functions than the library backend accepts.
+[compiler revision](manifests/native.txt) with library support. Published timings identify a
+[separate measured revision](manifests/measured.txt). The census screens a broader set of functions than the library backend accepts.
 
 Input preparation reads a pinned Git commit from a clean source checkout and
 extracts it into a temporary directory. The checkout stays at its existing HEAD.
