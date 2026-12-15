@@ -8,7 +8,7 @@ They cannot establish database throughput or latency.
 [Raw samples](measurements.json) · [Reproduction](../PERFORMANCE.md) ·
 [Correctness](native.md)
 
-TreeDB `b2d155005926`, Goany `6ff2a5e889da`,
+TreeDB `b2d155005926`, Goany `3e1aecea610e`,
 previous `ae8d01f4099f`. Intel Core i5-11400F, logical CPU 4.
 Go 1.26.3, GCC 11.4, Rust 1.92.0 and Node 22.15.0. The host had background
 load. The ranges show variability across nine interleaved trials. Ratios
@@ -25,15 +25,15 @@ function symbols remained in that first caller binary.
 
 | Loop | Client | Median ns | Range ns | Time / Go |
 |---|---|---:|---:|---:|
-| id | go | 1.423 | 1.181–1.634 | 1.000× |
-| id | cpp | 0.881 | 0.787–0.924 | 0.635× |
-| id | rust | 0.711 | 0.648–0.838 | 0.513× |
-| ptr | go | 3.855 | 3.601–4.169 | 1.000× |
-| ptr | cpp | 3.172 | 2.918–3.934 | 0.871× |
-| ptr | rust | 2.820 | 2.639–3.317 | 0.734× |
-| both | go | 4.870 | 4.177–5.298 | 1.000× |
-| both | cpp | 3.672 | 3.297–4.693 | 0.789× |
-| both | rust | 3.316 | 3.033–3.711 | 0.718× |
+| id | go | 1.201 | 1.138–1.332 | 1.000× |
+| id | cpp | 0.794 | 0.788–0.910 | 0.685× |
+| id | rust | 0.662 | 0.656–0.715 | 0.552× |
+| ptr | go | 4.238 | 3.626–4.321 | 1.000× |
+| ptr | cpp | 3.104 | 2.939–3.691 | 0.791× |
+| ptr | rust | 2.761 | 2.668–3.300 | 0.729× |
+| both | go | 4.321 | 4.183–6.092 | 1.000× |
+| both | cpp | 3.413 | 3.298–4.761 | 0.786× |
+| both | rust | 3.121 | 3.045–3.420 | 0.720× |
 
 ## Program controls
 
@@ -43,33 +43,33 @@ reports scalar operator new requests. JavaScript and Rust allocations were unmea
 
 | Loop | Client | Median ns | Range ns | Time / Go | Allocations | Bytes |
 |---|---|---:|---:|---:|---:|---:|
-| escape | go | 31.071 | 24.764–40.788 | 1.000× | 524,299 | 4,194,400 |
-| escape | cpp | 64.478 | 55.324–89.171 | 2.186× | 2,097,196 | 8,913,083 |
-| escape | cpp-refs | 52.270 | 47.042–74.019 | 1.733× | 1,572,897 | 6,815,887 |
-| escape | js | 65.458 | 44.789–73.131 | 1.823× | — | — |
-| escape | old | 103.002 | 85.305–133.392 | 3.244× | 3,145,794 | 14,684,468 |
-| escape | old-refs | 82.965 | 72.209–114.875 | 2.816× | 2,621,495 | 12,587,272 |
-| dot | go | 41.164 | 38.216–47.718 | 1.000× | 0 | 0 |
-| dot | cpp | 80.706 | 78.713–84.636 | 2.056× | 1,048,600 | 268,441,600 |
-| dot | cpp-refs | 38.396 | 37.749–51.569 | 0.972× | 2 | 512 |
-| dot | js | 394.080 | 389.673–404.198 | 9.779× | — | — |
-| dot | rust | 82.472 | 77.144–90.325 | 2.056× | — | — |
-| dot | rust-refs | 37.673 | 37.164–40.795 | 0.986× | — | — |
-| dot | rust-refs-noslp | 38.043 | 37.183–45.214 | 0.978× | — | — |
-| dot8 | go | 5.629 | 5.215–5.917 | 1.000× | 0 | 0 |
-| dot8 | cpp | 31.842 | 27.718–37.535 | 5.672× | 1,048,600 | 33,555,200 |
-| dot8 | cpp-refs | 4.602 | 4.237–5.971 | 0.824× | 2 | 64 |
-| dot8 | js | 53.085 | 51.607–54.511 | 9.496× | — | — |
-| dot8 | rust | 26.269 | 24.792–33.362 | 4.812× | — | — |
-| dot8 | rust-refs | 14.341 | 13.859–14.743 | 2.580× | — | — |
-| dot8 | rust-refs-noslp | 3.993 | 3.845–4.510 | 0.737× | — | — |
+| escape | go | 24.663 | 24.143–99.326 | 1.000× | 524,299 | 4,194,400 |
+| escape | cpp | 56.254 | 54.015–64.841 | 2.237× | 2,097,196 | 8,913,083 |
+| escape | cpp-refs | 47.361 | 46.185–75.690 | 1.912× | 1,572,897 | 6,815,887 |
+| escape | js | 43.620 | 42.442–76.302 | 1.766× | — | — |
+| escape | old | 85.404 | 82.962–135.731 | 3.420× | 3,145,794 | 14,684,468 |
+| escape | old-refs | 77.829 | 70.971–92.121 | 2.935× | 2,621,495 | 12,587,272 |
+| dot | go | 39.632 | 38.237–55.767 | 1.000× | 0 | 0 |
+| dot | cpp | 82.440 | 78.923–97.756 | 2.073× | 1,048,600 | 268,441,600 |
+| dot | cpp-refs | 39.238 | 37.833–52.369 | 0.990× | 2 | 512 |
+| dot | js | 398.590 | 391.395–412.982 | 10.118× | — | — |
+| dot | rust | 82.400 | 77.583–89.845 | 2.008× | — | — |
+| dot | rust-refs | 39.247 | 37.360–46.384 | 0.965× | — | — |
+| dot | rust-refs-noslp | 38.862 | 37.392–42.083 | 0.986× | — | — |
+| dot8 | go | 5.725 | 5.132–6.233 | 1.000× | 0 | 0 |
+| dot8 | cpp | 33.201 | 26.989–36.874 | 5.745× | 1,048,600 | 33,555,200 |
+| dot8 | cpp-refs | 4.992 | 4.584–5.813 | 0.865× | 2 | 64 |
+| dot8 | js | 55.528 | 50.654–58.353 | 9.645× | — | — |
+| dot8 | rust | 29.269 | 24.517–39.582 | 5.152× | — | — |
+| dot8 | rust-refs | 14.290 | 13.838–15.226 | 2.526× | — | — |
+| dot8 | rust-refs-noslp | 4.125 | 3.839–4.914 | 0.724× | — | — |
 
 **Byte escaping.** On the first required growth of a short byte vector,
 Goany reserves at least eight bytes. This removes two growth allocations
 per row on the test keys. Relative to the previous compiler, the median
-paired time reduction was 37.4% (9/9 trials faster) by default
-and 36.0% (9/9 trials faster) with references. The latter
-still took 1.73× Go time. The generated loop allocates
+paired time reduction was 35.2% (9/9 trials faster) by default
+and 35.1% (9/9 trials faster) with references. The latter
+still took 1.91× Go time. The generated loop allocates
 the input vector, destination vector and its grown storage. Evaluate buffer
 reuse and slice ownership before expanding this path.
 
@@ -80,11 +80,11 @@ why the previous fixed-position Rust result was sensitive to optimization.
 The default generated C++ function takes two vectors by value.
 The C++ reference option makes both parameters const references and eliminates
 the two per-row copies. With references the median paired ratio was
-0.972× Go. The JavaScript loop was 9.78× Go.
-On eight elements, C++ with references measured 0.824× Go and JavaScript measured 9.50× Go.
+0.990× Go. The JavaScript loop was 10.12× Go.
+On eight elements, C++ with references measured 0.865× Go and JavaScript measured 9.65× Go.
 The Rust generator emits two vector clones per row by default. Its reference
-mode borrows both vectors and took 2.580× and 0.986× Go time on eight and 64 elements respectively.
-The separate no-SLP control took 0.737× and 0.978× Go time.
+mode borrows both vectors and took 2.526× and 0.965× Go time on eight and 64 elements respectively.
+The separate no-SLP control took 0.724× and 0.986× Go time.
 On this host, optimized Rust at length eight read pairs of floats and used
 packed multiplies after the two scalar writes. Disabling SLP yielded scalar
 multiplies. This isolates the build setting, without establishing which
@@ -99,9 +99,9 @@ output. The small bridge measures the manifest path separately.
 
 | Roots | C++ | Rust |
 |---|---:|---:|
-| Page | 15.19 ms, 3,795 bytes | 14.71 ms, 1,907 bytes |
-| Bridge | 16.64 ms, 371 bytes | 14.61 ms, 223 bytes |
-| Bound bridge | 14.62 ms, 247 bytes | 15.02 ms, 166 bytes |
+| Page | 15.38 ms, 3,795 bytes | 15.46 ms, 1,907 bytes |
+| Bridge | 15.02 ms, 371 bytes | 15.30 ms, 223 bytes |
+| Bound bridge | 15.12 ms, 247 bytes | 15.57 ms, 166 bytes |
 
 Generation in ordinary program mode includes loading the driver and helper.
 These samples exclude compilation and execution. Rejected inputs have no
@@ -109,9 +109,9 @@ runtime baseline.
 
 | Program | C++ | C++ refs | JS | Rust | Rust refs |
 |---|---:|---:|---:|---:|---:|
-| escape | 53.66 ms, 7,354 bytes | 52.66 ms, 7,368 bytes | 1010.85 ms, 3,559 bytes | — | — |
-| dot | 54.09 ms, 7,208 bytes | 54.50 ms, 7,236 bytes | 1311.45 ms, 3,799 bytes | 56.52 ms, 4,166 bytes | 57.48 ms, 4,146 bytes |
-| dot8 | 45.48 ms, 7,204 bytes | 48.44 ms, 7,232 bytes | 926.28 ms, 3,795 bytes | 51.59 ms, 4,162 bytes | 51.68 ms, 4,142 bytes |
+| escape | 44.00 ms, 7,354 bytes | 47.38 ms, 7,368 bytes | 906.68 ms, 3,559 bytes | — | — |
+| dot | 43.79 ms, 7,208 bytes | 43.90 ms, 7,236 bytes | 931.10 ms, 3,799 bytes | 52.77 ms, 4,166 bytes | 51.29 ms, 4,146 bytes |
+| dot8 | 44.35 ms, 7,204 bytes | 44.91 ms, 7,232 bytes | 935.39 ms, 3,795 bytes | 64.27 ms, 4,162 bytes | 63.84 ms, 4,142 bytes |
 
 The census includes 36,041 declarations across 110 packages. Each row is the
 median of three single operations. Scan loads packages and types. Analyze
@@ -121,6 +121,6 @@ graph. Allocated bytes are cumulative, excluding subprocesses.
 
 | Operation | ms | Bytes | Allocations |
 |---|---:|---:|---:|
-| Scan | 13,852.64 | 2,536,504,728 | 26,566,374 |
-| Analyze | 15,117.45 | 2,609,130,152 | 27,146,120 |
-| Score | 7.50 | 209,912 | 41 |
+| Scan | 12,809.26 | 2,535,558,200 | 26,566,439 |
+| Analyze | 11,017.08 | 2,609,465,168 | 27,146,162 |
+| Score | 7.04 | 209,912 | 41 |
