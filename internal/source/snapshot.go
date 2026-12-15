@@ -2,7 +2,7 @@
 package source
 
 import (
-	"archive/tar"
+	"bufio"
 	"bytes"
 	"context"
 	"errors"
@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -71,81 +72,108 @@ func cleanHead(ctx context.Context, repo string) (string, error) {
 func gitCommand(ctx context.Context, repo string, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, "git", args...)
 	cmd.Dir = repo
-	cmd.Env = append(os.Environ(), "GIT_OPTIONAL_LOCKS=0", "GIT_NO_REPLACE_OBJECTS=1")
+	for _, entry := range os.Environ() {
+		if !strings.HasPrefix(entry, "GIT_") {
+			cmd.Env = append(cmd.Env, entry)
+		}
+	}
+	cmd.Env = append(cmd.Env, "GIT_OPTIONAL_LOCKS=0", "GIT_NO_REPLACE_OBJECTS=1")
 	return cmd
 }
 
 func git(ctx context.Context, repo string, args ...string) (string, error) {
-	out, err := gitCommand(ctx, repo, args...).CombinedOutput()
+	cmd := gitCommand(ctx, repo, args...)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
 	if err != nil {
-		return "", fmt.Errorf("git %s in %s: %w: %s", args[0], repo, err, out)
+		return "", fmt.Errorf("git %s in %s: %w: %s", args[0], repo, err, &stderr)
 	}
 	return string(out), nil
 }
 
+// Read blobs directly. git archive honors local export-ignore and export-subst
+// attributes, so a clean checkout alone cannot guarantee reproducible bytes.
 func archive(ctx context.Context, repo, sha, dir string) error {
-	cmd := gitCommand(ctx, repo, "archive", "--format=tar", sha)
+	listing, err := git(ctx, repo, "ls-tree", "-rz", "--full-tree", sha)
+	if err != nil {
+		return err
+	}
+	type file struct {
+		path, id string
+		mode     os.FileMode
+	}
+	var files []file
+	var ids strings.Builder
+	for record := range strings.SplitSeq(listing, "\x00") {
+		if record == "" {
+			continue
+		}
+		header, name, ok := strings.Cut(record, "\t")
+		fields := strings.Fields(header)
+		if !ok || len(fields) != 3 || fields[1] != "blob" || !filepath.IsLocal(filepath.FromSlash(name)) {
+			return fmt.Errorf("unsupported tree entry %q", record)
+		}
+		var mode os.FileMode
+		switch fields[0] {
+		case "100644":
+			mode = 0644
+		case "100755":
+			mode = 0755
+		default:
+			return fmt.Errorf("unsupported mode %s for %q", fields[0], name)
+		}
+		files = append(files, file{filepath.Join(dir, filepath.FromSlash(name)), fields[2], mode})
+		ids.WriteString(fields[2] + "\n")
+	}
+	cmd := gitCommand(ctx, repo, "cat-file", "--batch")
+	cmd.Stdin = strings.NewReader(ids.String())
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.StdoutPipe()
 	if err != nil {
 		return err
 	}
-	if err := cmd.Start(); err != nil {
+	if err = cmd.Start(); err != nil {
 		return err
 	}
-	unpackErr := unpack(out, dir)
-	if unpackErr != nil {
-		_ = out.Close()
-	}
-	if err := cmd.Wait(); err != nil && unpackErr == nil {
-		return fmt.Errorf("git archive %s: %w: %s", sha, err, &stderr)
-	}
-	return unpackErr
-}
-
-func unpack(src io.Reader, dir string) error {
-	archive := tar.NewReader(src)
-	for {
-		entry, err := archive.Next()
-		if errors.Is(err, io.EOF) {
-			// Drain Git's trailing tar record padding before waiting for Git.
-			_, err = io.Copy(io.Discard, src)
+	defer func() {
+		if cmd.ProcessState == nil {
+			out.Close()
+			cmd.Wait()
+		}
+	}()
+	r := bufio.NewReader(out)
+	for _, f := range files {
+		header, err := r.ReadString('\n')
+		if err != nil {
+			return fmt.Errorf("reading %s: %w", f.id, err)
+		}
+		fields := strings.Fields(header)
+		if len(fields) != 3 || fields[0] != f.id || fields[1] != "blob" {
+			return fmt.Errorf("invalid blob header %q", header)
+		}
+		size, err := strconv.ParseInt(fields[2], 10, 64)
+		if err != nil || size < 0 {
+			return fmt.Errorf("invalid blob size %q", fields[2])
+		}
+		if err := os.MkdirAll(filepath.Dir(f.path), 0755); err != nil {
 			return err
 		}
+		dest, err := os.OpenFile(f.path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, f.mode)
 		if err != nil {
 			return err
 		}
-		name := filepath.FromSlash(entry.Name)
-		if !filepath.IsLocal(name) {
-			return fmt.Errorf("unsafe archive path %q", entry.Name)
-		}
-		path := filepath.Join(dir, name)
-		switch entry.Typeflag {
-		case tar.TypeXGlobalHeader:
-			// Git stores the commit ID here. This is archive metadata.
-			continue
-		case tar.TypeDir:
-			err = os.MkdirAll(path, 0o755)
-		case tar.TypeReg:
-			err = unpackFile(archive, path, os.FileMode(entry.Mode)&0o777)
-		default:
-			err = fmt.Errorf("archive entry %q has unsupported type %q", entry.Name, entry.Typeflag)
-		}
-		if err != nil {
+		_, err = io.CopyN(dest, r, size)
+		if err = errors.Join(err, dest.Close()); err != nil {
 			return err
 		}
+		if b, err := r.ReadByte(); err != nil || b != '\n' {
+			return fmt.Errorf("missing terminator after %s", f.id)
+		}
 	}
-}
-
-func unpackFile(r io.Reader, path string, mode os.FileMode) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
+	if err = cmd.Wait(); err != nil {
+		return fmt.Errorf("git cat-file: %w: %s", err, &stderr)
 	}
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
-	if err != nil {
-		return err
-	}
-	_, copyErr := io.Copy(file, r)
-	return errors.Join(copyErr, file.Close())
+	return nil
 }

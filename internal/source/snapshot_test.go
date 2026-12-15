@@ -38,6 +38,14 @@ func TestWithSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	runGit("commit", "--quiet", "-am", "later revision")
+	if err := os.WriteFile(filepath.Join(repo, ".git", "info", "attributes"), []byte("*.go export-ignore\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GIT_DIR", filepath.Join(repo, ".git"))
+	t.Setenv("GIT_WORK_TREE", repo)
+	if err := WithSnapshot(ctx, t.TempDir(), pin, func(string) error { return nil }); err == nil {
+		t.Fatal("accepted redirected non-repository")
+	}
 	var snapshot string
 	errCallback := errors.New("body failed")
 	err := WithSnapshot(ctx, repo, pin, func(dir string) error {
