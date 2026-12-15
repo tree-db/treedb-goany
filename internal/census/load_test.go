@@ -44,6 +44,7 @@ func init() {}
 `,
 		"fixture_darwin.go": "package fixture\nfunc OtherOS() {}\n",
 		"fixture_arm64.go":  "package fixture\nfunc OtherArch() {}\n",
+		"only/only_test.go": "package only\nfunc TestOnly() {}\n",
 		"fixture_test.go":   "package fixture\nfunc IgnoreTest() {}\n",
 		"extra.go":          "//go:build censusextra\n\npackage fixture\nfunc WithTag() {}\n",
 		"cgo.go":            "package fixture\nimport \"C\"\nfunc Foreign() {}\n",
@@ -53,7 +54,7 @@ func init() {}
 	if err != nil {
 		t.Fatal(err)
 	}
-	if report.Denominator != 7 || report.DirectEligible != 3 {
+	if report.Build.PackageCount != 1 || report.Denominator != 7 || report.DirectEligible != 3 {
 		t.Fatalf("wrong counts: %d declared, %d clean", report.Denominator, report.DirectEligible)
 	}
 	if report.Build.GOOS != "linux" || report.Build.GOARCH != "amd64" || report.Build.CGOEnabled || len(report.Build.BuildTags) != 0 || report.Build.Tests {

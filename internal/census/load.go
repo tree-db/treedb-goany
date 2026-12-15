@@ -105,6 +105,15 @@ func load(ctx context.Context, dir, engine, compiler string) (inventory, error) 
 	if err != nil {
 		return inventory{}, fmt.Errorf("load %s: %w", build.Pattern, err)
 	}
+	// go list ./... can include directories containing only _test.go files.
+	// Drop empty entries only when no load error would be hidden.
+	selected := pkgs[:0]
+	for _, pkg := range pkgs {
+		if len(pkg.GoFiles) > 0 || len(pkg.CompiledGoFiles) > 0 || len(pkg.Errors) > 0 || pkg.IllTyped {
+			selected = append(selected, pkg)
+		}
+	}
+	pkgs = selected
 	if err := checkPackages(pkgs); err != nil {
 		return inventory{}, err
 	}
