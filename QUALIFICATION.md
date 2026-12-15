@@ -38,3 +38,5 @@ general numerical or storage compatibility.
 Each rate is one invocation including process startup, formatting and pipes.
 This is a smoke measurement. No cross-runtime allocator instrumentation or
 prior library baseline exists. Reported rates cannot establish a speedup.
+
+See the [recorded Linux results](reports/native.md) for inputs and output digests.
