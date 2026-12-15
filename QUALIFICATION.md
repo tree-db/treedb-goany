@@ -12,7 +12,7 @@ The static census keeps its original compiler baseline for comparison.
 
 CI also checks the [measured compiler](manifests/measured.txt) when it differs.
 Use `bash scripts/qualify.sh --measured` to reproduce the published rows.
-The [changes since measurement](https://github.com/tree-db/goany/compare/ed2e11b4ab02ed959e285ddd56b27a30c3051624...cb402924b2a0834979b459d0bc75a7ab801b2d34)
+The [changes since measurement](https://github.com/tree-db/goany/compare/ed2e11b4ab02ed959e285ddd56b27a30c3051624...2bce57d45d734385dd912131ddc1020a367fad28)
 include integral constant shift counts in libraries and fixes to unsigned
 masks, shift expressions and Rust closures in program mode. Smoke checks
 verify outputs only.
@@ -31,7 +31,7 @@ those commits. No inputs are read from the mirrors' working files.
 | `appendEscaped` | C++20 and JS programs | Output length and every byte for 256 keys |
 | `DotFloat32Scalar` | C++17, Rust and JS programs | Equal and unequal lengths, plus JS cancellation |
 
-Only the first two rows are library exports. The [compiler contract](https://github.com/tree-db/goany/blob/cb402924b2a0834979b459d0bc75a7ab801b2d34/LIBRARY.md)
+Only the first two rows are library exports. The [compiler contract](https://github.com/tree-db/goany/blob/2bce57d45d734385dd912131ddc1020a367fad28/LIBRARY.md)
 covers unsigned scalars, booleans, flat records and direct calls. A manifest
 can replace a reachable scalar helper with a separately supplied native
 implementation. That boundary requires its own correctness tests. The program
