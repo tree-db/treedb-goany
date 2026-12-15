@@ -8,9 +8,9 @@ They cannot establish database throughput or latency.
 [Raw samples](measurements.json) · [Reproduction](../PERFORMANCE.md) ·
 [Correctness](native.md)
 
-TreeDB `b2d155005926`, Goany `002be8d981cd`,
-previous `ae8d01f4099f`. AMD Ryzen 7 9700X, logical CPU 4.
-Go 1.26.3, GCC 15.2.0, Rust 1.98.1 and Node 22.22.1. The host had background
+TreeDB `b2d155005926`, Goany `a5bede8886bb`,
+previous `ae8d01f4099f`. Intel Core Ultra 5 225F, logical CPU 4.
+Go 1.26.3, GCC 15.2.0, Rust 1.93.1 and Node 22.15.0. The host had background
 load. The ranges show variability across nine interleaved trials. Ratios
 are medians of per-seed ratios, which can differ from ratios of medians.
 
@@ -27,15 +27,15 @@ to one change.
 
 | Loop | Client | Median ns | Range ns | Time / Go |
 |---|---|---:|---:|---:|
-| id | go | 0.662 | 0.645–0.683 | 1.000× |
-| id | cpp | 0.550 | 0.548–0.558 | 0.832× |
-| id | rust | 0.414 | 0.413–0.415 | 0.627× |
-| ptr | go | 2.083 | 2.082–2.087 | 1.000× |
-| ptr | cpp | 1.379 | 1.378–1.386 | 0.662× |
-| ptr | rust | 1.485 | 1.484–1.486 | 0.713× |
-| both | go | 2.436 | 2.436–2.437 | 1.000× |
-| both | cpp | 2.340 | 2.339–2.341 | 0.961× |
-| both | rust | 1.745 | 1.744–1.750 | 0.716× |
+| id | go | 0.691 | 0.690–0.693 | 1.000× |
+| id | cpp | 0.493 | 0.493–0.493 | 0.714× |
+| id | rust | 0.407 | 0.406–0.414 | 0.589× |
+| ptr | go | 2.386 | 2.384–2.387 | 1.000× |
+| ptr | cpp | 1.550 | 1.541–1.566 | 0.649× |
+| ptr | rust | 1.783 | 1.782–1.785 | 0.748× |
+| both | go | 2.769 | 2.768–2.792 | 1.000× |
+| both | cpp | 2.368 | 2.367–2.369 | 0.855× |
+| both | rust | 1.850 | 1.849–1.853 | 0.668× |
 
 ## Program controls
 
@@ -45,43 +45,45 @@ reports scalar operator new requests. JavaScript and Rust allocations were unmea
 
 | Loop | Client | Median ns | Range ns | Time / Go | Allocations | Bytes |
 |---|---|---:|---:|---:|---:|---:|
-| escape | go | 13.288 | 13.064–13.388 | 1.000× | 524,299 | 4,194,400 |
-| escape | cpp | 25.616 | 25.230–27.581 | 1.931× | 2,097,196 | 8,913,083 |
-| escape | cpp-refs | 22.338 | 22.293–22.619 | 1.685× | 1,572,897 | 6,815,887 |
-| escape | js | 17.928 | 17.830–18.025 | 1.351× | — | — |
-| escape | old | 31.619 | 30.740–34.011 | 2.376× | 3,145,794 | 14,684,468 |
-| escape | old-refs | 27.115 | 27.085–29.819 | 2.043× | 2,621,495 | 12,587,272 |
-| dot | go | 19.074 | 18.933–19.222 | 1.000× | 0 | 0 |
-| dot | cpp | 24.854 | 24.802–24.944 | 1.303× | 1,048,600 | 268,441,600 |
-| dot | cpp-refs | 19.035 | 19.001–19.044 | 0.998× | 0 | 0 |
-| dot | js | 232.361 | 232.318–233.264 | 12.180× | — | — |
-| dot | rust | 38.393 | 38.256–39.717 | 2.013× | — | — |
-| dot | rust-refs | 12.619 | 12.611–12.706 | 0.661× | — | — |
-| dot | rust-refs-noslp | 12.622 | 12.600–12.716 | 0.661× | — | — |
-| dot8 | go | 7.237 | 7.170–10.831 | 1.000× | 0 | 0 |
-| dot8 | cpp | 11.542 | 11.461–11.591 | 1.595× | 1,048,600 | 33,555,200 |
-| dot8 | cpp-refs | 10.082 | 10.061–10.103 | 1.393× | 0 | 0 |
-| dot8 | js | 25.387 | 25.299–25.916 | 3.511× | — | — |
-| dot8 | rust | 11.562 | 11.479–11.854 | 1.591× | — | — |
-| dot8 | rust-refs | 7.886 | 7.866–7.987 | 1.090× | — | — |
-| dot8 | rust-refs-noslp | 2.135 | 2.128–2.160 | 0.295× | — | — |
+| escape | go | 13.358 | 13.263–13.791 | 1.000× | 524,299 | 4,194,400 |
+| escape | cpp | 31.446 | 31.313–31.989 | 2.353× | 2,097,196 | 8,913,083 |
+| escape | cpp-refs | 26.026 | 25.774–26.421 | 1.952× | 1,572,897 | 6,815,887 |
+| escape | js | 23.350 | 23.225–24.129 | 1.751× | — | — |
+| escape | old | 39.316 | 39.107–39.896 | 2.950× | 3,145,794 | 14,684,468 |
+| escape | old-refs | 35.176 | 34.538–35.620 | 2.644× | 2,621,495 | 12,587,272 |
+| dot | go | 14.573 | 14.556–18.090 | 1.000× | 0 | 0 |
+| dot | cpp | 26.602 | 26.593–26.872 | 1.826× | 1,048,600 | 268,441,600 |
+| dot | cpp-refs | 21.440 | 21.430–21.448 | 1.471× | 0 | 0 |
+| dot | js | 375.243 | 375.058–375.766 | 25.753× | — | — |
+| dot | rust | 40.338 | 40.277–40.377 | 2.767× | — | — |
+| dot | rust-refs | 13.848 | 13.817–13.919 | 0.949× | — | — |
+| dot | rust-refs-noslp | 13.830 | 13.816–13.882 | 0.949× | — | — |
+| dot8 | go | 2.696 | 2.679–2.700 | 1.000× | 0 | 0 |
+| dot8 | cpp | 12.871 | 12.867–12.930 | 4.776× | 1,048,600 | 33,555,200 |
+| dot8 | cpp-refs | 12.760 | 12.757–12.764 | 4.735× | 0 | 0 |
+| dot8 | js | 37.078 | 37.000–37.318 | 13.781× | — | — |
+| dot8 | rust | 13.048 | 13.025–16.517 | 4.844× | — | — |
+| dot8 | rust-refs | 9.429 | 9.412–9.554 | 3.506× | — | — |
+| dot8 | rust-refs-noslp | 1.679 | 1.658–1.720 | 0.622× | — | — |
 
 **Byte escaping.** On the first required growth of a short byte vector,
 Goany reserves at least eight bytes. This removes two growth allocations
 per row on the test keys. Relative to the previous compiler, the median
-paired time reduction was 17.9% (9/9 trials faster) by default
-and 17.6% (9/9 trials faster) with references. The latter
-still took 1.68× Go time. The generated loop allocates
+paired time reduction was 19.9% (9/9 trials faster) by default
+and 25.6% (9/9 trials faster) with references. The latter
+still took 1.95× Go time. The generated loop allocates
 the input vector, destination vector and its grown storage. Evaluate buffer
 reuse and slice ownership before expanding this path.
 
-On this same host the [intermediate revision](https://github.com/tree-db/treedb-goany/blob/a35472b/reports/performance.md)
+On a Ryzen 7 9700X the [intermediate revision](https://github.com/tree-db/treedb-goany/blob/a35472b/reports/performance.md)
 also avoided two allocations, but took 12.2% longer by default and 21.9%
 longer with references than the earlier compiler in its paired run. That
 version used a range insert for two bytes. The current version pushes
 individual bytes for fixed batches of up to eight and reserves eight only
-when that covers the entire append. Compare each revision against its own
-paired baseline.
+when that covers the entire append. The [Ryzen follow-up](https://github.com/tree-db/treedb-goany/blob/6223bd7/reports/performance.md)
+cut paired time by 17.9% by default and 17.6% with references. Both
+native libraries also met the page target on that machine. Compare
+each revision against its own paired baseline.
 
 **Dot product.** The dot and dot8 rows use 64 and eight elements respectively.
 All dot implementations come from the same Go input. The refs rows turn
@@ -90,11 +92,11 @@ why the previous fixed-position Rust result was sensitive to optimization.
 The default generated C++ function takes two vectors by value.
 The C++ reference option makes both parameters const references and eliminates
 the two per-row copies. With references the median paired ratio was
-0.998× Go. The JavaScript loop was 12.18× Go.
-On eight elements, C++ with references measured 1.393× Go and JavaScript measured 3.51× Go.
+1.471× Go. The JavaScript loop was 25.75× Go.
+On eight elements, C++ with references measured 4.735× Go and JavaScript measured 13.78× Go.
 The Rust generator emits two vector clones per row by default. Its reference
-mode borrows both vectors and took 1.090× and 0.661× Go time on eight and 64 elements respectively.
-The separate no-SLP control took 0.295× and 0.661× Go time.
+mode borrows both vectors and took 3.506× and 0.949× Go time on eight and 64 elements respectively.
+The separate no-SLP control took 0.622× and 0.949× Go time.
 The no-SLP row changes only rustc's instruction packing pass. The earlier
 Intel run found packed multiplies in the eight-element case. Compiler
 and hardware differences can affect the short loop disproportionately.
@@ -108,19 +110,21 @@ output. The small bridge measures the manifest path separately.
 
 | Roots | C++ | Rust |
 |---|---:|---:|
-| Page | 6.97 ms, 3,795 bytes | 6.85 ms, 1,907 bytes |
-| Bridge | 6.87 ms, 371 bytes | 6.84 ms, 223 bytes |
-| Bound bridge | 6.84 ms, 247 bytes | 6.88 ms, 166 bytes |
+| Page | 8.89 ms, 3,795 bytes | 8.93 ms, 1,907 bytes |
+| Bridge | 8.99 ms, 371 bytes | 8.94 ms, 223 bytes |
+| Bound bridge | 8.88 ms, 247 bytes | 8.92 ms, 166 bytes |
 
 Generation in ordinary program mode includes loading the driver and helper.
-These samples exclude compilation and execution. Rejected inputs have no
+These samples exclude compilation and execution. This run used the built-in
+C++ formatter. Neither rustfmt nor npx was available for optional formatting,
+so JavaScript and Rust generation times exclude those tools. Rejected inputs have no
 runtime baseline.
 
 | Program | C++ | C++ refs | JS | Rust | Rust refs |
 |---|---:|---:|---:|---:|---:|
-| escape | 22.55 ms, 7,405 bytes | 22.57 ms, 7,419 bytes | 849.18 ms, 3,559 bytes | — | — |
-| dot | 23.08 ms, 7,259 bytes | 23.04 ms, 7,287 bytes | 769.13 ms, 3,799 bytes | 29.27 ms, 4,946 bytes | 27.30 ms, 4,926 bytes |
-| dot8 | 23.04 ms, 7,255 bytes | 22.71 ms, 7,283 bytes | 658.15 ms, 3,795 bytes | 27.46 ms, 4,942 bytes | 27.08 ms, 4,922 bytes |
+| escape | 27.10 ms, 7,405 bytes | 27.19 ms, 7,419 bytes | 25.85 ms, 3,498 bytes | — | — |
+| dot | 27.35 ms, 7,259 bytes | 27.40 ms, 7,287 bytes | 26.08 ms, 3,715 bytes | 26.31 ms, 4,277 bytes | 26.26 ms, 4,257 bytes |
+| dot8 | 27.31 ms, 7,255 bytes | 27.51 ms, 7,283 bytes | 26.07 ms, 3,711 bytes | 26.10 ms, 4,273 bytes | 26.23 ms, 4,253 bytes |
 
 The census includes 36,041 declarations across 110 packages. Each row is the
 median of three single operations. Scan loads packages and types. Analyze
@@ -130,6 +134,6 @@ graph. Allocated bytes are cumulative, excluding subprocesses.
 
 | Operation | ms | Bytes | Allocations |
 |---|---:|---:|---:|
-| Scan | 5,554.99 | 2,536,541,952 | 26,566,395 |
-| Analyze | 5,817.10 | 2,608,442,384 | 27,145,935 |
-| Score | 4.86 | 209,912 | 41 |
+| Scan | 6,458.43 | 2,535,559,408 | 26,566,278 |
+| Analyze | 6,443.09 | 2,609,817,816 | 27,146,010 |
+| Score | 5.03 | 209,912 | 41 |
