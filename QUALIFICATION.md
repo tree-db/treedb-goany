@@ -37,6 +37,35 @@ modeled blocker. Prioritize a specific caller and its reachable helpers before
 adding bindings. Test observable behavior and verify the cost of crossing the
 boundary on that caller.
 
+## How to choose the next function
+
+Start with a TreeDB caller and identify what prevents its reachable Go code
+from compiling. Prefer a small boundary used in real reads or writes that
+also exercises a reusable compiler feature. Check output equivalence, allocation
+behavior and paired timings before taking on another feature. A large count of
+eligible functions alone says little about the value of a port.
+
+1. Keep the six page exports as the library gate. For example, the
+   [grouped value reader](https://github.com/tree-db/treedb/blob/b2d155005926a0b7b86ed82b3ad0f44ee91e1318/internal/valuelog/read_grouped_batch.go#L23-L27)
+   compares record lengths across pointers. The current test covers the
+   metadata operations, excluding I/O and the complete read.
+2. For a slice and ownership milestone, start with
+   [MVCC key Append](https://github.com/tree-db/treedb/blob/b2d155005926a0b7b86ed82b3ad0f44ee91e1318/internal/mvcckey/codec.go#L63-L75). It calls the
+   escaping helper with a prepared destination. Measure spare capacity,
+   forced growth and input aliasing against Go before drawing conclusions
+   from the current short-key control.
+3. Keep scalar dot as a Goany control for read-only slices and float32
+   semantics. The [dense column wrapper](https://github.com/tree-db/treedb/blob/b2d155005926a0b7b86ed82b3ad0f44ee91e1318/internal/typedcolumn/dense_dot.go#L10-L17)
+   exposes both dispatched and scalar entry points. Normal
+   [amd64](https://github.com/tree-db/treedb/blob/b2d155005926a0b7b86ed82b3ad0f44ee91e1318/internal/vectorops/dot_amd64.go) and
+   [arm64](https://github.com/tree-db/treedb/blob/b2d155005926a0b7b86ed82b3ad0f44ee91e1318/internal/vectorops/dot_arm64.go) builds dispatch to SIMD
+   libraries. Short amd64 inputs can take a local
+   [assembly path](https://github.com/tree-db/treedb/blob/b2d155005926a0b7b86ed82b3ad0f44ee91e1318/internal/vectorops/dot_amd64.s).
+   The [portable fallback](https://github.com/tree-db/treedb/blob/b2d155005926a0b7b86ed82b3ad0f44ee91e1318/internal/vectorops/dot_fallback.go)
+   calls the scalar implementation. To assess a production vector caller,
+   compare the actual dispatched implementation and account for native
+   bindings, CPU features, dimensions and floating-point differences.
+
 ## What passes mean
 
 The native library test copies engine/page/value_log.go and value_ptr_flags.go
