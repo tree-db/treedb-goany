@@ -1,0 +1,307 @@
+package main
+
+import (
+	"encoding/binary"
+	"fmt"
+	"os"
+	"runtime"
+	"sort"
+	"strconv"
+	"time"
+
+	"treedb.dev/internal/mvcckey"
+)
+
+const (
+	corpusSize = 2048
+	batchSize  = 32
+	bufferSize = 256
+	arenaSize  = 32 * 1024
+)
+
+const (
+	appendReuse = iota
+	appendGrowth
+	decodeReuse
+	prefixRange
+	logicalBounds
+	stageBatch
+)
+
+var workloads = [...]string{
+	"append_reused", "append_growth", "decode_reused", "prefix_range", "logical_bounds", "stage_32",
+}
+
+type mutation struct {
+	key, physical, upper, value []byte
+	timestamp                   uint64
+	deleted                     bool
+}
+
+// Both implementations store byte offsets into the admitted arena. The two
+// passes mirror successful StageLogicalMVCC staging, excluding DB-specific
+// reservation, admission, binding, entry bookkeeping, and publication.
+type entry struct{ start, keyEnd, valueEnd int }
+
+type workspace struct {
+	buf, bound, arena []byte
+	entries           [batchSize]entry
+}
+
+type result struct {
+	first, second, third []byte
+	number               uint64
+	entries              []entry
+}
+
+func readCorpus(path string) []mutation {
+	data, err := os.ReadFile(path)
+	must(err)
+	readBytes := func() []byte {
+		n := int(binary.LittleEndian.Uint16(data))
+		field := data[2 : 2+n]
+		data = data[2+n:]
+		return field
+	}
+	items := make([]mutation, corpusSize)
+	for i := range items {
+		key, physical, value := readBytes(), readBytes(), readBytes()
+		timestamp := binary.LittleEndian.Uint64(data)
+		deleted := data[8] != 0
+		data = data[9:]
+		upper := append([]byte(nil), physical[:len(physical)-8]...)
+		upper[len(upper)-1] = 1
+		items[i] = mutation{key, physical, upper, value, timestamp, deleted}
+	}
+	if len(data) != 0 {
+		panic("unexpected fixture bytes")
+	}
+	return items
+}
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func newWorkspace() *workspace {
+	return &workspace{
+		buf:   make([]byte, 0, bufferSize),
+		bound: make([]byte, 0, bufferSize),
+		arena: make([]byte, 0, arenaSize),
+	}
+}
+
+func (w *workspace) stage(items []mutation) result {
+	const maxInt = int(^uint(0) >> 1)
+	total := 0
+	for _, m := range items {
+		n, err := mvcckey.EncodedLen(m.key)
+		must(err)
+		valueBytes := 1
+		if !m.deleted {
+			if len(m.value) == maxInt {
+				panic("value size overflow")
+			}
+			valueBytes += len(m.value)
+		}
+		if n > maxInt-total || valueBytes > maxInt-total-n {
+			panic("batch size overflow")
+		}
+		total += n + valueBytes
+	}
+
+	encoded := w.arena[:0:total]
+	for i, m := range items {
+		start := len(encoded)
+		var err error
+		encoded, err = mvcckey.Append(encoded, m.key, m.timestamp)
+		must(err)
+		keyEnd := len(encoded)
+		if m.deleted {
+			encoded = append(encoded, 2)
+		} else {
+			encoded = append(encoded, 1)
+			encoded = append(encoded, m.value...)
+		}
+		w.entries[i] = entry{start, keyEnd, len(encoded)}
+	}
+	if len(encoded) != total {
+		panic("staged size mismatch")
+	}
+	return result{first: encoded, number: uint64(total), entries: w.entries[:len(items)]}
+}
+
+func (w *workspace) run(items []mutation, mode, i int) result {
+	if mode == stageBatch {
+		start := (i % (corpusSize / batchSize)) * batchSize
+		return w.stage(items[start : start+batchSize])
+	}
+	m := items[i%corpusSize]
+	switch mode {
+	case appendReuse:
+		output, err := mvcckey.Append(w.buf[:0], m.key, m.timestamp)
+		must(err)
+		return result{first: output}
+	case appendGrowth:
+		output, err := mvcckey.Append(nil, m.key, m.timestamp)
+		must(err)
+		return result{first: output}
+	case decodeReuse:
+		output, ts, err := mvcckey.DecodeAppend(w.buf[:0], m.physical)
+		must(err)
+		return result{first: output, number: ts}
+	case prefixRange:
+		version, versionOK := mvcckey.VersionPrefix(m.physical)
+		lower := m.physical[:len(m.physical)-8]
+		affinity, affinityOK := mvcckey.VersionAffinityPrefix(lower)
+		start := m.physical
+		if i%2 == 0 {
+			start = lower
+		}
+		exact, exactOK := mvcckey.ExactVersionRange(start, m.upper)
+		if !versionOK || !affinityOK || !exactOK {
+			panic("unexpected prefix or range")
+		}
+		return result{first: version, second: affinity, third: exact}
+	case logicalBounds:
+		prefix := m.key[:len(m.key)/2]
+		lower, err := mvcckey.AppendLogicalPrefixLower(w.buf[:0], prefix)
+		must(err)
+		upper, err := mvcckey.AppendLogicalPrefixUpper(w.bound[:0], prefix)
+		must(err)
+		return result{first: lower, second: upper}
+	default:
+		panic("unknown workload")
+	}
+}
+
+// Consume bytes and entry data through a separate call in the timed loop.
+// The full bytes and metadata are verified in a separate untimed pass.
+//
+//go:noinline
+func consume(r result, index int) uint64 {
+	v := r.number
+	for _, data := range [...][]byte{r.first, r.second, r.third} {
+		if len(data) > 0 {
+			v += uint64(len(data)) + uint64(data[index%len(data)])
+		}
+	}
+	if len(r.entries) > 0 {
+		e := r.entries[index%len(r.entries)]
+		v += uint64(e.start + e.keyEnd + e.valueEnd)
+	}
+	return v
+}
+
+type digest uint64
+
+func (d *digest) bytes(data []byte) {
+	for _, b := range data {
+		*d = (*d ^ digest(b)) * 1099511628211
+	}
+}
+
+func (d *digest) number(value uint64) {
+	var b [8]byte
+	binary.LittleEndian.PutUint64(b[:], value)
+	d.bytes(b[:])
+}
+
+func verify(w *workspace, items []mutation, mode int) (uint64, uint64) {
+	d := digest(14695981039346656037)
+	var outputBytes uint64
+	for i := range corpusOps(items, mode) {
+		r := w.run(items, mode, i)
+		d.number(r.number)
+		for _, data := range [...][]byte{r.first, r.second, r.third} {
+			d.number(uint64(len(data)))
+			d.bytes(data)
+			outputBytes += uint64(len(data))
+		}
+		d.number(uint64(len(r.entries)))
+		for _, e := range r.entries {
+			d.number(uint64(e.start))
+			d.number(uint64(e.keyEnd))
+			d.number(uint64(e.valueEnd))
+		}
+	}
+	return uint64(d), outputBytes
+}
+
+func corpusOps(items []mutation, mode int) int {
+	if mode == stageBatch {
+		return len(items) / batchSize
+	}
+	return len(items)
+}
+
+func loop(w *workspace, items []mutation, mode, count int) uint64 {
+	var sink uint64
+	for i := range count {
+		sink += consume(w.run(items, mode, i), i)
+	}
+	return sink
+}
+
+func latency(w *workspace, items []mutation, mode, count int) (int64, uint64) {
+	samples := make([]int64, count)
+	var sink uint64
+	for i := range samples {
+		start := time.Now()
+		r := w.run(items, mode, i)
+		samples[i] = time.Since(start).Nanoseconds()
+		sink += consume(r, i)
+	}
+	sort.Slice(samples, func(i, j int) bool { return samples[i] < samples[j] })
+	return samples[(99*count+99)/100-1], sink
+}
+
+func main() {
+	if len(os.Args) != 4 || (os.Args[1] != "timing" && os.Args[1] != "alloc") {
+		panic("usage: bench-go timing|alloc FIXTURE SCALE")
+	}
+	scale, err := strconv.Atoi(os.Args[3])
+	must(err)
+	if scale < 1 {
+		panic("scale must be positive")
+	}
+	runtime.GOMAXPROCS(1)
+	items := readCorpus(os.Args[2])
+	for mode, name := range workloads {
+		w := newWorkspace()
+		if os.Args[1] == "timing" {
+			count := 262144 * scale
+			if mode == stageBatch {
+				count = 16384 * scale
+			}
+			warm := loop(w, items, mode, min(count/8, 32768))
+			start := time.Now()
+			sink := loop(w, items, mode, count)
+			elapsed := time.Since(start).Nanoseconds()
+			var p99 int64
+			p99Count := 0
+			if mode == stageBatch {
+				p99Count = 8192 * scale
+				var p99Sink uint64
+				p99, p99Sink = latency(w, items, mode, p99Count)
+				warm ^= p99Sink
+			}
+			hash, bytes := verify(w, items, mode)
+			fmt.Printf("%s %d %d %d %d %016x %d %016x\n", name, count, elapsed, p99, p99Count, hash, bytes, sink)
+			runtime.KeepAlive(warm)
+		} else {
+			count := 8 * corpusOps(items, mode) * scale
+			warm := loop(w, items, mode, corpusOps(items, mode))
+			var before, after runtime.MemStats
+			runtime.GC()
+			runtime.ReadMemStats(&before)
+			sink := loop(w, items, mode, count)
+			runtime.ReadMemStats(&after)
+			hash, bytes := verify(w, items, mode)
+			fmt.Printf("%s %d %d %d %016x %d %016x\n", name, count, after.Mallocs-before.Mallocs, after.TotalAlloc-before.TotalAlloc, hash, bytes, sink)
+			runtime.KeepAlive(warm)
+		}
+	}
+}

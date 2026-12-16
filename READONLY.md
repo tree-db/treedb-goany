@@ -99,3 +99,117 @@ covering all 19,696 bytes. The mixed fixture returned 466,811 bytes and
 required 770 trims covering 8,443 bytes. Future comparisons must rerun
 Go against the candidate's exact store bytes on the same host. Equivalent
 logical fixtures can have different physical layouts.
+
+## MVCC key codec
+
+The MVCC replay tests the mapping between logical keys, versions and byte
+ranges. It uses the two Git commits in `manifests/readonly.txt`. Git working
+trees may contain unrelated changes. The driver reads the commit objects
+and builds everything in a temporary directory.
+
+In addition to the tools above, install a C++ compiler, make and Rust
+1.93.1 or newer. The timed replay used rustc 1.93.1 with edition 2021.
+The latency sampler calls `usize::div_ceil`, which older edition 2021
+toolchains may lack. Correctness also passed with rustc 1.98.1.
+
+Set `GOANY_REPO` to the fork, `TREEDB_REPO` to the
+engine and `GOMAP_REPO` to a repository containing the three historical
+commits below. Set `CPU` to an available Linux CPU on a reserved machine.
+Use a new output path on each run.
+
+```sh
+python3 scripts/readonly/mvcc.py \
+    --compiler "$GOANY_REPO" --engine "$TREEDB_REPO" \
+    --history "$GOMAP_REPO" --cpu "$CPU" --output /tmp/mvcc-check
+```
+
+To reproduce the independent refactor, extract only the pinned input into
+a new directory and apply the test patch there. It uses the validated
+encoded length minus the timestamp width to avoid scanning the logical
+key a second time in `AppendKeyVersionsLower`. The handwritten Rust
+implementation already counts escapes once and needs no edit.
+
+```sh
+scratch=$(mktemp -d)
+engine_pin=$(awk '$1 == "tree-db/treedb" {print $2}' manifests/readonly.txt)
+git -C "$TREEDB_REPO" show "$engine_pin:internal/mvcckey/codec.go" > "$scratch/codec.go"
+patch -d "$scratch" -p1 < scripts/readonly/mvcc/version-bound.patch
+python3 scripts/readonly/mvcc.py --compiler "$GOANY_REPO" --engine "$TREEDB_REPO" \
+    --change-source "$scratch/codec.go" --change-hand scripts/readonly/mvcc/hand.rs \
+    --output "$scratch/results"
+```
+
+Omit `--cpu` for correctness alone. Omit `--history` to run the current
+codec alone. To compare a previous Goany output on the same inputs, add
+`--prior-generated /path/to/previous/current/generated.rs`. To compare
+the earlier experiment's lowercase API, also pass `--prior-abi experiment`.
+The driver compiles each revision in its own directory and checks its
+output before timing. A compatible source refactor can be replayed with
+`--change-source codec.go --change-hand hand.rs`. Supply both files and
+keep the current wire format. The compiler binary must remain unchanged.
+A source change must produce different generated Rust to count as an
+emission test. Each revision records the Go, handwritten Rust and generated
+Rust source hashes in `source.json`.
+
+A successful replay prints `MVCC codec parity and source replay passed`.
+Read `current/parity.json` for the input and output digests and
+`current/source.json` for the exact function inventory. The current
+corpus contains 4,441 cases exercised with two destination capacities.
+All 15 public calls must agree with independent expected fields, native
+Go and a separate Rust implementation. Generation runs twice and must
+produce identical bytes. The driver also checks rejection of an unsupported
+map result without overwriting an existing output.
+
+| Historical Go source | Public calls | Accepted exact ranges |
+|---|---:|---:|
+| `18cf173b1` | 12 | Operation absent |
+| `25db6252a` | 15 | 1,365 |
+| `45458af74` | 15 | 1,689 |
+
+The 324 additional successes start at a version prefix without a timestamp.
+The last source must match the pinned engine codec byte for byte. See
+`manifest.json` for source changes, toolchain versions and compiler hash.
+
+### Ownership and timing
+
+Borrowed inputs have no spare bytes visible beyond their length. Supply
+a separate destination for writes. The overlapping-input probe in
+`overlap-go.log` intentionally violates that assumption. The Go result can
+depend on spare capacity and can panic. The Rust adapter snapshots the
+overlapping key before clearing the destination. This costs one allocation
+and one key-length copy for a nonempty key. The per-client overlap logs
+record those costs separately from disjoint calls.
+
+Each `bench-*.json` includes nine paired trials, seeds, order, full-output
+checksums, allocation observations and timing ranges. The sparse and
+clustered keys have the same nonzero bytes and three zeros in different
+positions. Allocation counters run outside the timed pass. Go reports heap
+size classes and Rust reports requested bytes. Any allocation on a reused
+path fails the run. Growth is measured separately.
+
+`stage_32` sizes and encodes 32 mutations with entry offsets and one copy
+of each live payload into reused buffers. Batch p99 uses 8,192 individual
+timings per trial. These measurements exclude admission, locks, publication
+and storage I/O. Check `performance.timing_budget` in the manifest for each
+median paired time ratio against the 1.05× Go budget, including batch p99.
+Correctness alone does not establish performance parity.
+
+### Replaying on a second host
+
+Add `--keep-binaries` to the first timed run. Transfer that complete
+results directory, preserving executable bits, to a different reserved
+Linux host with a compatible architecture and runtime. Use the same
+testbed revision. Only replay trusted local builds. The manifest hashes
+detect changes during transfer but cannot authenticate the producer.
+
+```sh
+python3 scripts/readonly/mvcc.py --replay /tmp/mvcc-check \
+    --cpu "$CPU" --output /tmp/mvcc-second
+```
+
+Replay runs the measured executables directly. It checks the first
+hostname differs, verifies driver and executable hashes, and compares
+the seeds, trial order, operation counts, output sizes, checksums, live
+results and p99 sample counts. Check both host manifests for CPU details
+and timing budgets. A matching replay can still exceed the time target.
+Do not commit the executables.

@@ -1,0 +1,29 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	m "treedb.dev/internal/mvcckey"
+)
+
+func trial(input []byte, capHint int) {
+	buf := make([]byte, len(input), capHint)
+	copy(buf, input)
+	want, _ := m.Encode(input, 13)
+	defer func() {
+		if recover() != nil {
+			fmt.Printf("%x cap=%d panic\n", input, capHint)
+		}
+	}()
+	got, err := m.Append(buf[:0], buf, 13)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("%x cap=%d snapshot_matches=%t got=%x want=%x\n", input, capHint, bytes.Equal(got, want), got, want)
+}
+func main() {
+	for _, k := range [][]byte{{42}, {0}, {65, 0, 66}, {65, 66, 67, 68, 69}} {
+		trial(k, len(k))
+		trial(k, 128)
+	}
+}
