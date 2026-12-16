@@ -1,3 +1,4 @@
+import os
 import subprocess
 import tempfile
 import unittest
@@ -10,14 +11,20 @@ class ReadonlyBaselineTests(unittest.TestCase):
     def test_pinned_blobs_ignore_export_attributes(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo, dst = Path(tmp) / "repo", Path(tmp) / "source"
-            git = ["git", "-C", str(repo)]
-            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=repo, env=env, text=True)
+
+            repo.mkdir()
+            git("init", "-q")
             (repo / "source.go").write_bytes(b"package test\n")
             (repo / "note").write_bytes(b"$Format:%H$")
-            subprocess.run(git + ["add", "source.go", "note"], check=True)
-            subprocess.run(git + ["-c", "user.name=test", "-c", "user.email=test@example.org",
-                                  "commit", "-qm", "fixture", "--no-gpg-sign"], check=True)
-            sha = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
+            git("add", "source.go", "note")
+            git("-c", "user.name=test", "-c", "user.email=test@example.org",
+                "commit", "-qm", "fixture", "--no-gpg-sign")
+            sha = git("rev-parse", "HEAD").strip()
             (repo / ".git/info/attributes").write_text("*.go export-ignore\nnote export-subst\n")
             (repo / "source.go").write_text("uncommitted")
             baseline.archive(repo, sha, dst)
