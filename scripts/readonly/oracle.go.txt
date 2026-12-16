@@ -1,0 +1,275 @@
+package readonly_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"testing"
+	"time"
+
+	"treedb.dev"
+	"treedb.dev/readonly"
+)
+
+type point struct {
+	Key      []byte `json:"key"`
+	Found    bool   `json:"found"`
+	Value    []byte `json:"value"`
+	External bool   `json:"external"`
+}
+
+// Indices into the sorted point transcript avoid duplicating values.
+type scan struct {
+	Start   []byte `json:"start"`
+	End     []byte `json:"end"`
+	Reverse bool   `json:"reverse"`
+	Rows    []int  `json:"rows"`
+}
+
+func check(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func save(t *testing.T, name string, v any) {
+	t.Helper()
+	b, err := json.Marshal(v)
+	check(t, err)
+	check(t, os.WriteFile(name, b, 0600))
+}
+
+func writeStore(t *testing.T, dir string, mixed bool) map[string][]byte {
+	opts := treedb.OptionsFor(treedb.ProfileNoWALFast, dir)
+	opts.IndexOuterLeavesInValueLog = false
+	opts.IndexColumnarLeaves = false
+	opts.LeafPrefixCompression = mixed
+	opts.ValueLog.PointerThreshold = 64
+	db, err := treedb.Open(opts)
+	check(t, err)
+	live := make(map[string][]byte)
+	for i := 0; i < 2048; i++ {
+		k := fmt.Sprintf("part/%02x/%04d", i%8, i)
+		v := []byte(fmt.Sprintf("inline/%04d", i))
+		switch {
+		case i%8 == 0:
+			v = []byte{}
+		case mixed && i%4 == 1:
+			v = bytes.Repeat([]byte(k), 32)
+		case mixed && i%4 == 2:
+			v = make([]byte, 512)
+			for j := range v {
+				v[j] = byte(i*31 + j*17)
+			}
+		}
+		live[k] = v
+		check(t, db.Set([]byte(k), v))
+	}
+	for _, k := range []string{"\x00", "part/\x00\xff", "\xff\xff"} {
+		live[k] = []byte{0, 255}
+		check(t, db.Set([]byte(k), live[k]))
+	}
+	check(t, db.Checkpoint())
+	for _, k := range []string{"part/00/0000", "part/01/0001", "part/07/2047"} {
+		check(t, db.Delete([]byte(k)))
+		live[k] = nil
+	}
+	check(t, db.Checkpoint())
+	check(t, db.Close())
+	for _, k := range []string{"\x00\x00", "part/", "part/03/0004", "\xff\xff\x00"} {
+		live[k] = nil
+	}
+	return live
+}
+
+func queries(t *testing.T, db *readonly.DB, live map[string][]byte) []point {
+	keys := make([]string, 0, len(live))
+	for k := range live {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	points := make([]point, 0, len(keys))
+	for _, k := range keys {
+		key, want := []byte(k), live[k]
+		has, err := db.Has(key)
+		check(t, err)
+		got, err := db.Get(key)
+		check(t, err)
+		if has != (want != nil) || has != (got != nil) || !bytes.Equal(want, got) {
+			t.Fatalf("point mismatch at %x, Has=%v, Get nil=%v", key, has, got == nil)
+		}
+		points = append(points, point{key, has, got, has && db.GoanyExternal(t, key)})
+	}
+	return points
+}
+
+func scans(t *testing.T, db *readonly.DB, points []point) []scan {
+	var scans []scan
+	for _, bounds := range [][2][]byte{{nil, nil}, {[]byte("part/02/"), []byte("part/05/")}, {[]byte{0}, []byte{0}}, {[]byte{255}, nil}} {
+		lo, hi := bounds[0], bounds[1]
+		for _, reverse := range []bool{false, true} {
+			s := scan{lo, hi, reverse, []int{}}
+			open := db.Iterator
+			if reverse {
+				open = db.ReverseIterator
+			}
+			it, err := open(lo, hi)
+			check(t, err)
+			for j := range points {
+				i := j
+				if reverse {
+					i = len(points) - 1 - j
+				}
+				p := points[i]
+				if !p.Found || bytes.Compare(p.Key, lo) < 0 || hi != nil && bytes.Compare(p.Key, hi) >= 0 {
+					continue
+				}
+				if !it.Valid() || !bytes.Equal(it.Key(), p.Key) || !bytes.Equal(it.Value(), p.Value) {
+					t.Fatalf("scan mismatch at %x, reverse=%v, err=%v", p.Key, reverse, it.Error())
+				}
+				s.Rows = append(s.Rows, i)
+				it.Next()
+			}
+			if it.Valid() {
+				t.Fatalf("unexpected key %x", it.Key())
+			}
+			check(t, it.Error())
+			check(t, it.Close())
+			scans = append(scans, s)
+		}
+	}
+	return scans
+}
+
+func TestGoanyOracle(t *testing.T) {
+	out := os.Getenv("ORACLE_OUT")
+	if out == "" {
+		t.Fatal("missing ORACLE_OUT")
+	}
+	for _, name := range []string{"inline", "mixed"} {
+		base := filepath.Join(out, name)
+		dir := filepath.Join(base, "store")
+		check(t, os.MkdirAll(dir, 0700))
+		live := writeStore(t, dir, name == "mixed")
+		opts := readonly.Options{Dir: dir, VerifyChecksums: true}
+		start := time.Now()
+		db, err := readonly.Open(opts)
+		first := time.Since(start).Nanoseconds()
+		check(t, err)
+		save(t, filepath.Join(base, "root.json"), db.GoanyRoot(t))
+		points := queries(t, db, live)
+		save(t, filepath.Join(base, "expected.json"), map[string]any{"points": points, "scans": scans(t, db, points)})
+		check(t, db.Close())
+		if os.Getenv("ORACLE_MEASURE") == "1" {
+			save(t, filepath.Join(base, "times.json"), measure(t, opts, points, first))
+		}
+	}
+}
+
+type trial struct {
+	Op      string
+	Calls   int
+	MeanNS  float64
+	P99NS   int64
+	Mallocs uint64
+	Bytes   uint64
+}
+
+func summarize(op string, times []int64, a, b *runtime.MemStats) trial {
+	sort.Slice(times, func(i, j int) bool { return times[i] < times[j] })
+	var sum int64
+	for _, ns := range times {
+		sum += ns
+	}
+	n := len(times)
+	return trial{op, n, float64(sum) / float64(n), times[(99*n-1)/100], b.Mallocs - a.Mallocs, b.TotalAlloc - a.TotalAlloc}
+}
+
+func openings(t *testing.T, opts readonly.Options) trial {
+	times := make([]int64, 100)
+	var a, b runtime.MemStats
+	runtime.ReadMemStats(&a)
+	for i := range times {
+		start := time.Now()
+		db, err := readonly.Open(opts)
+		times[i] = time.Since(start).Nanoseconds()
+		check(t, err)
+		check(t, db.Close())
+	}
+	runtime.ReadMemStats(&b)
+	return summarize("Open", times, &a, &b)
+}
+
+func calls(t *testing.T, db *readonly.DB, points []point, op string, offset int) trial {
+	times := make([]int64, len(points))
+	vals := make([][]byte, len(points))
+	found := make([]bool, len(points))
+	var a, b runtime.MemStats
+	runtime.ReadMemStats(&a)
+	for j := range points {
+		// 997 is coprime to the fixture size. Reuse this traversal in native clients.
+		i := (j*997 + offset) % len(points)
+		k := points[i].Key
+		var err error
+		if op == "Has" {
+			start := time.Now()
+			found[i], err = db.Has(k)
+			times[i] = time.Since(start).Nanoseconds()
+		} else {
+			start := time.Now()
+			vals[i], err = db.Get(k)
+			times[i] = time.Since(start).Nanoseconds()
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	runtime.ReadMemStats(&b)
+	for i, p := range points {
+		if op == "Has" {
+			if found[i] != p.Found {
+				t.Fatalf("Has mismatch on %x", p.Key)
+			}
+		} else if (vals[i] != nil) != p.Found || !bytes.Equal(vals[i], p.Value) {
+			t.Fatalf("Get mismatch on %x", p.Key)
+		}
+	}
+	return summarize(op, times, &a, &b)
+}
+
+func measure(t *testing.T, opts readonly.Options, points []point, first int64) map[string]any {
+	var trials []trial
+	for i := 0; i < 9; i++ {
+		trials = append(trials, openings(t, opts))
+	}
+	db, err := readonly.Open(opts)
+	check(t, err)
+	trims, trimBytes, payload := 0, 0, 0
+	for _, p := range points {
+		if p.Found {
+			payload += len(p.Value)
+			if n := db.GoanyTrim(t, p.Key); n > 0 {
+				trims++
+				trimBytes += n
+			}
+		}
+	}
+	calls(t, db, points, "Has", 0)
+	calls(t, db, points, "Get", 0)
+	for i := 0; i < 9; i++ {
+		ops := [2]string{"Has", "Get"}
+		if i%2 == 1 {
+			ops[0], ops[1] = ops[1], ops[0]
+		}
+		for _, op := range ops {
+			trials = append(trials, calls(t, db, points, op, i*73))
+		}
+	}
+	check(t, db.Close())
+	return map[string]any{"first_open_ns": first, "trials": trials, "get_payload_bytes": payload, "get_trim_copies": trims, "get_trim_bytes": trimBytes}
+}
