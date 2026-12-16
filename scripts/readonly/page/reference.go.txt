@@ -1,0 +1,101 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"os"
+	"runtime"
+	"treedb.dev/engine/page"
+)
+
+// Exercise the actual Go codec on a subslice, with nonzero guard bytes.
+// Return the complete encoded image or the trap class for each attempt.
+func probe(n, align, width int, write func([]byte), read func([]byte) bool) (result string) {
+	raw := bytes.Repeat([]byte{0xa5}, 32+align+n)
+	start := 16 + align
+	data := raw[start : start+n : start+n]
+	defer func() {
+		if r := recover(); r != nil {
+			if _, ok := r.(runtime.Error); ok && n < width {
+				result = "short"
+			} else if r == "page: packed ValuePtr offset overflows u32" {
+				result = "overflow"
+			} else {
+				panic(r)
+			}
+		}
+		for i, b := range raw {
+			if result != "short" && result != "overflow" && i >= start && i < start+width {
+				continue
+			}
+			if b != 0xa5 {
+				panic("write beyond record or partial write before trap")
+			}
+		}
+	}()
+	if n < width {
+		// Decode must independently reject the same short input.
+		func() {
+			defer func() {
+				if _, ok := recover().(runtime.Error); !ok {
+					panic("missing short decode panic")
+				}
+			}()
+			read(data)
+		}()
+	}
+	write(data)
+	if n < width {
+		panic("missing short encode panic")
+	}
+	if !read(data) {
+		panic("decode mismatch")
+	}
+	return hex.EncodeToString(data[:width])
+}
+func main() {
+	in := bufio.NewReader(os.Stdin)
+	out := bufio.NewWriter(os.Stdout)
+	defer out.Flush()
+	for {
+		var offset uint64
+		var length, file, expected uint32
+		var index uint16
+		var n, align int
+		_, err := fmt.Fscan(in, &offset, &length, &file, &expected, &index, &n, &align)
+		if err == io.EOF {
+			return
+		}
+		if err != nil {
+			panic(err)
+		}
+		v := page.ValuePtr{Offset: offset, Length: length, FileID: file}
+		h := page.PageHeader{PageID: offset, Checksum: length, Flags: uint16(file), Count: index}
+		var log page.LeafLogPtr = page.LogRecordRef{FileID: file, Offset: offset, RecordLengthHint: length, SubIndex: index}
+		values := probe(n, align, 16, v.Encode, func(b []byte) bool { return page.DecodeValuePtr(b) == v })
+		headers := probe(n, align, 16, h.Encode, func(b []byte) bool { return page.DecodeHeader(b) == h })
+		packed := probe(n, align, 12, func(b []byte) { page.EncodePackedValuePtr(b, v) }, func(b []byte) bool { return page.DecodePackedValuePtr(b) == v })
+		logs := probe(n, align, 18, func(b []byte) { page.EncodeLogRecordRef(b, log) }, func(b []byte) bool { return page.DecodeLogRecordRef(b) == log })
+		leaf, err := page.LeafLogPtrFromValuePtr(v)
+		if err != nil && err.Error() != fmt.Sprintf("page: leaf log pointer requires value-log file id, got %d", file) {
+			panic(err)
+		}
+		if err == nil && leaf.ValuePtr() != v {
+			panic("round trip")
+		}
+		child, other := page.LeafLogChildRef(log), page.PageChildRef(offset)
+		if !child.IsLeafLog() || child.IsPage() || other.IsLeafLog() || !other.IsPage() || child.Log != log || child.Page != 0 || other.Page != offset || other.Log != (page.LogRecordRef{}) {
+			panic("child")
+		}
+		lv := child.Log.ValuePtr()
+		fmt.Fprintln(out, values, headers, packed, logs,
+			page.ValuePtrRecordLength(v), page.ValuePtrRecordLengthHintMatches(v, expected), page.ValuePtrIsCompressed(v), page.ValuePtrIsGrouped(v), page.ValuePtrSubIndex(v),
+			page.ValuePtrMarkCompressed(length), page.ValuePtrMarkGrouped(length, uint8(index)),
+			page.IsValueLogFileID(file), page.ValueLogFileID(file), page.ValueLogSegmentID(file),
+			log.ValueLogFileID(), log.RecordLength(), log.IsGrouped(), lv.Offset, lv.Length, lv.FileID,
+			err == nil, leaf.FileID, leaf.Offset, leaf.RecordLengthHint, leaf.SubIndex)
+	}
+}

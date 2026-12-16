@@ -26,6 +26,12 @@ go vet ./...
 go test ./...
 ```
 
+## Readonly coverage
+
+[Generate the offline Rust coverage dashboard](COVERAGE.md) or view the
+[pinned feature ranking](COVERAGE-SNAPSHOT.md). This uses the readonly
+production graph and individual compiler probes.
+
 ## Function census
 
 ```sh

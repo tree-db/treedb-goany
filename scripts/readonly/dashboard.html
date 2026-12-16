@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Readonly · Rust coverage</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#182d37;font:15px/1.5 system-ui}
+main{max-width:1220px;margin:auto;padding:32px 4%}h1{letter-spacing:-1.4px;font-size:36px;margin:3px 0}h2{font-size:21px;margin:30px 0 6px}
+p{margin:5px 0 14px;color:#48616a}small{color:#43606a}strong{color:#006c59}
+article,section{background:white;border:1px solid #d7e0e3;border-radius:10px;overflow:auto}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:18px}
+article{padding:15px}b{display:block;font-size:27px;letter-spacing:-1px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 14px;border-bottom:1px solid #e7eded;white-space:nowrap}th{background:#eaf1f2}
+input,select,button{font:inherit;border:1px solid #b6c7cc;background:white;border-radius:6px;padding:7px;color:inherit;max-width:100%}button{cursor:pointer}
+button:hover,button:focus{background:#e0f4ec}nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+summary{cursor:pointer;color:#006c59;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:min(700px,76vw);font-size:13px}
+#rank{max-height:390px}th{position:sticky;top:0}footer{margin:30px 0;overflow-wrap:anywhere}details{margin:8px 0}
+</style>
+<main><strong>TREEDB &nbsp; / &nbsp; GOANY</strong>
+<h1>Readonly Rust coverage</h1>
+<p id="context"></p>
+<nav><select id="scope" aria-label="Scope"><option value="engine">TreeDB declarations</option><option value="reachable">Reachable TreeDB</option><option value="api">Readonly public API</option><option value="all">Entire import graph</option><option value="stdlib">Standard library</option><option value="external">External modules</option></select></nav>
+<div id="stats"></div><p id="unknown"></p>
+<h2>Which features could unblock more calls?</h2>
+<p>All TreeDB declarations, ranked by reachable chains with one modeled gap. Select a gap to inspect the chains. Counts overlap. Estimates exclude unknown compiler behavior.</p>
+<section id="rank"><table><thead><tr><th>Model</th><th>Gap</th><th>First error</th><th>Direct</th><th>Chains</th><th>Sole</th><th>Sole reachable</th><th>API roots</th></tr></thead><tbody id="impact"></tbody></table></section>
+<nav><button id="clear">Clear model</button><button id="inspect">Show candidates</button><small id="gain"></small></nav>
+<details><summary>How to read the ranking</summary>
+<p>Check features to model the combined effect. A candidate has at least one gap and all its modeled blockers are selected. Unknowns and compiler diagnostics need retesting. First error counts actual record-mode rejections. Direct counts local gaps. Chains count starting functions affected anywhere in their TreeDB call graph. Sole means one distinct modeled gap, even if repeated. Reachable starts are downstream of a public readonly root. A sole gap is a testable hypothesis. Dependencies and unresolved calls are separate boundaries.</p></details>
+<h2 id="explore">Explore declarations</h2>
+<nav><input type="search" id="search" placeholder="Find function or feature" aria-label="Search names and features">
+<select id="stage" aria-label="Evidence"><option value="">All outcomes</option><option value="model">Model candidates</option><option value="unprobed">Unprobed</option><option value="failed">Emission failed</option><option value="emit">Emitted</option><option value="compile">Compiled</option><option value="differential">Differential passed</option><option value="remaining">Compiled, unverified</option></select>
+<select id="gap" aria-label="Chain gap"><option value="">All gaps</option></select>
+<label><input type="checkbox" id="sole"> Sole gap</label></nav>
+<nav><button id="back">Previous</button><button id="next">Next</button><small id="shown"></small></nav>
+<section><table><thead><tr><th>Declaration and evidence</th><th>Goany</th><th>rustc</th><th>Parity</th><th>Gaps</th></tr></thead><tbody id="list"></tbody></table></section>
+<footer><small id="pins"></small></footer></main>
+<script type="application/json" id="data">__PAYLOAD__</script>
+<script>
+const $=id=>document.getElementById(id), d=JSON.parse($('data').textContent)
+const keys=Object.keys(d.functions), fmt=n=>n.toLocaleString('en-US')
+const row=k=>d.rows[k]||{emit:'unprobed',compile:'unprobed',differential:'unprobed',blockers:[]}
+const make=(p,tag,text)=>{const el=document.createElement(tag);el.textContent=text||'';p.append(el);return el}
+$('context').textContent=fmt(keys.length)+' declarations across '+Object.keys(d.packages).length+' packages · Linux amd64 · CGO off'
+$('pins').textContent=JSON.stringify(d.pins)+' · '+d.go+' · '+d.rust+' · '+fmt(d.differential.cases)+' differential inputs'
+const selected=new Set()
+function candidate(k){
+ const gaps=row(k).blockers
+ return gaps.length>0&&gaps.every(name=>selected.has(name))
+}
+function gains(){
+ const hits=keys.filter(candidate)
+ const single=hits.filter(k=>row(k).blockers.length===1).length
+ $('gain').textContent=hits.length+' potential chains · '+(hits.length-single)+' require multiple features · '+hits.filter(k=>row(k).reachable).length+' reachable · '+hits.filter(k=>d.roots.includes(k)).length+' API roots'
+}
+for(const name of d.ranked){
+ const tr=make($('impact'),'tr'),v=d.impact[name]
+ if(!v.chains){
+  make(tr,'td','—');make(tr,'td',name+' (diagnostic only)')
+  for(const k of ['diagnostic','direct','chains','sole','sole_reachable','api'])make(tr,'td',String(v[k]||0))
+  continue
+ }
+ const box=make(make(tr,'td'),'input')
+ box.type='checkbox';box.setAttribute('aria-label','Model '+name)
+ box.onchange=()=>{if(box.checked)selected.add(name);else selected.delete(name);gains();refresh()}
+ make(make(tr,'td'),'button',name).onclick=()=>{
+  $('scope').value='engine';$('stage').value='';$('search').value='';$('sole').checked=false
+  $('gap').value=name;refresh();$('explore').scrollIntoView()
+ }
+ for(const k of ['diagnostic','direct','chains','sole','sole_reachable','api'])make(tr,'td',String(v[k]||0))
+ make($('gap'),'option',name).value=name
+}
+let page=0
+function refresh(reset=true){
+ if(reset)page=0
+ const s=$('scope').value
+ const group=keys.filter(k=>s==='all'||(s==='api'?d.roots.includes(k):s==='reachable'?row(k).reachable:d.packages[d.functions[k].Package].Group===s))
+ $('stats').replaceChildren()
+ const probed=group.filter(k=>d.attempts[k]).length
+ const cards={Analyzed:group.length,Probed:probed}
+ for(const [label,field] of [['Emitted','emit'],['Compiled','compile'],['Differential','differential']])cards[label]=group.filter(k=>row(k)[field]==='passed').length
+ for(const [label,count] of Object.entries(cards))make(make($('stats'),'article',label),'b',fmt(count))
+ $('unknown').textContent=fmt(group.length-probed)+' unprobed as roots · '+fmt(probed-cards.Emitted)+' emission failures · '+fmt(cards.Emitted-cards.Compiled)+' compile failures · '+fmt(cards.Compiled-cards.Differential)+' compiled without parity evidence'
+ const query=$('search').value.toLowerCase(),gap=$('gap').value,stage=$('stage').value
+ const hits=group.filter(k=>{
+  const r=row(k)
+  if(gap&&!r.blockers.includes(gap)||$('sole').checked&&r.blockers.length!==1)return false
+  if(stage==='model')return candidate(k)&&(k+' '+Object.keys(d.functions[k].Features).join(' ')).toLowerCase().includes(query)
+  if(stage==='remaining'?(r.compile!=='passed'||r.differential==='passed'):stage&&stage!==r.emit&&r[stage]!=='passed')return false
+  return (k+' '+Object.keys(d.functions[k].Features).join(' ')).toLowerCase().includes(query)
+ })
+ $('list').replaceChildren()
+ for(const k of hits.slice(page*40,page*40+40)){
+  const tr=make($('list'),'tr'),r=row(k),f=d.functions[k],el=make(make(tr,'td'),'details')
+  make(el,'summary',k)
+  el.ontoggle=()=>{if(el.open&&!el.querySelector('pre'))make(el,'pre',JSON.stringify({source:f.File+':'+f.Line,features:f.Features,calls:f.Calls,direct:r.direct,chain:r.blockers,probes:d.attempts[k]},null,2))}
+  for(const key of ['emit','compile','differential'])make(tr,'td',r[key])
+  make(tr,'td',r.direct?String(r.blockers.length):'—')
+ }
+ $('shown').textContent=fmt(hits.length)+' matches · page '+(page+1)
+ $('back').disabled=!page;$('next').disabled=(page+1)*40>=hits.length
+}
+for(const id of ['scope','gap','stage','sole','search'])$(id).oninput=()=>refresh()
+$('back').onclick=()=>{page--;refresh(false)}
+$('next').onclick=()=>{page++;refresh(false)}
+$('clear').onclick=()=>{
+ selected.clear();$('impact').querySelectorAll('input').forEach(box=>box.checked=false);gains();refresh()
+}
+$('inspect').onclick=()=>{
+ $('stage').value='model';$('scope').value='engine';$('search').value='';$('gap').value='';$('sole').checked=false;refresh();$('explore').scrollIntoView()
+}
+gains()
+refresh()
+</script></html>
