@@ -1,0 +1,26 @@
+package main
+
+import (
+	"fmt"
+	"treedb.dev/engine/page"
+)
+
+func main() {
+	for i := 0; i < 256; i++ {
+		var x uint32
+		if _, err := fmt.Scan(&x); err != nil {
+			panic(err)
+		}
+		y := page.ValueLogFileID(x)
+		fmt.Println(y, page.IsValueLogFileID(x), page.IsValueLogFileID(y), page.ValueLogSegmentID(y))
+	}
+	for i := 0; i < 1024; i++ {
+		var size uint32
+		var sub uint8
+		if _, err := fmt.Scan(&size, &sub); err != nil {
+			panic(err)
+		}
+		v := page.ValuePtr{Length: page.ValuePtrMarkGrouped(size, sub)}
+		fmt.Println(v.Length, page.ValuePtrRecordLength(v), page.ValuePtrSubIndex(v))
+	}
+}

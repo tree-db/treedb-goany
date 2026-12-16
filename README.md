@@ -6,6 +6,11 @@ and compiler inputs are recorded as full Git commits in
 [manifests/revisions.txt](manifests/revisions.txt). The compiler pin identifies
 the baseline used to assess existing restrictions.
 
+Run `bash scripts/qualify.sh` to compare generated C++ and Rust libraries
+with TreeDB in Go. [Native qualification](QUALIFICATION.md) uses a separate
+[compiler revision](manifests/native.txt) with library support. Published timings identify a
+[separate measured revision](manifests/measured.txt). The census screens a broader set of functions than the library backend accepts.
+
 Input preparation reads a pinned Git commit from a clean source checkout and
 extracts it into a temporary directory. The checkout stays at its existing HEAD.
 The fixture rejects dirty worktrees and checks for changes to HEAD or worktree
@@ -82,3 +87,8 @@ model initialization, global state, runtime effects or backend-specific
 semantics. Generated libraries require native differential verification.
 
 See [reports](reports/README.md) for the scorecard reproduction command.
+
+## Performance
+
+See the [measured results](reports/performance.md) and use [the performance protocol](PERFORMANCE.md) for matched Go, C++ and Rust
+workloads, program controls, allocation probes and census costs.
