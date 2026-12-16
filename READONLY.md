@@ -107,8 +107,12 @@ ranges. It uses the two Git commits in `manifests/readonly.txt`. Git working
 trees may contain unrelated changes. The driver reads the commit objects
 and builds everything in a temporary directory.
 
-In addition to the tools above, install a C++ compiler, make and Rust with
-edition 2021 support. Set `GOANY_REPO` to the fork, `TREEDB_REPO` to the
+In addition to the tools above, install a C++ compiler, make and Rust
+1.93.1 or newer. The timed replay used rustc 1.93.1 with edition 2021.
+The latency sampler calls `usize::div_ceil`, which older edition 2021
+toolchains may lack. Correctness also passed with rustc 1.98.1.
+
+Set `GOANY_REPO` to the fork, `TREEDB_REPO` to the
 engine and `GOMAP_REPO` to a repository containing the three historical
 commits below. Set `CPU` to an available Linux CPU on a reserved machine.
 Use a new output path on each run.
