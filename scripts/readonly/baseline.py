@@ -88,14 +88,39 @@ def validate_store(base, mixed, measure):
 
 def archive(engine, revision, dst):
     git = ["git", "--no-replace-objects", "-C", str(engine)]
-    actual = subprocess.check_output(git + ["rev-parse", "--verify", revision + "^{commit}"],
-                                     text=True).strip()
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    actual = subprocess.check_output(
+        git + ["rev-parse", "--verify", "--end-of-options", revision + "^{commit}"],
+        env=env, text=True).strip()
     check_revision(revision, actual)
+    # git archive applies export-ignore and export-subst from local attributes.
+    # Read regular blobs directly, including from bare and shallow repositories.
+    records = subprocess.check_output(git + ["ls-tree", "-rz", "--full-tree", revision], env=env)
+    files = []
+    for record in records.rstrip(b"\0").split(b"\0"):
+        header, name = record.split(b"\t", 1)
+        mode, kind, oid = header.split()
+        path = Path(os.fsdecode(name))
+        if (kind != b"blob" or mode not in (b"100644", b"100755")
+                or path.is_absolute() or ".." in path.parts):
+            raise ValueError(f"unsupported snapshot entry {record!r}")
+        files.append((path, mode, oid))
     dst.mkdir()
     with tempfile.TemporaryFile() as stream:
-        subprocess.run(git + ["archive", "--format=tar", revision], stdout=stream, check=True)
+        subprocess.run(git + ["cat-file", "--batch"], env=env, check=True, stdout=stream,
+                       input=b"".join(oid + b"\n" for _, _, oid in files))
         stream.seek(0)
-        subprocess.run(["tar", "-xf", "-", "-C", str(dst)], stdin=stream, check=True)
+        for path, mode, oid in files:
+            actual, kind, size = stream.readline().split()
+            data = stream.read(int(size))
+            if (actual != oid or kind != b"blob" or len(data) != int(size)
+                    or stream.read(1) != b"\n"):
+                raise ValueError(f"invalid blob for {path}")
+            target = dst / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as output:
+                output.write(data)
+            target.chmod(int(mode, 8) & 0o777)
 
 
 def run(engine, output, measure):

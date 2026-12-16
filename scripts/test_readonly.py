@@ -1,3 +1,5 @@
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -5,6 +7,23 @@ from readonly import baseline
 
 
 class ReadonlyBaselineTests(unittest.TestCase):
+    def test_pinned_blobs_ignore_export_attributes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, dst = Path(tmp) / "repo", Path(tmp) / "source"
+            git = ["git", "-C", str(repo)]
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            (repo / "source.go").write_bytes(b"package test\n")
+            (repo / "note").write_bytes(b"$Format:%H$")
+            subprocess.run(git + ["add", "source.go", "note"], check=True)
+            subprocess.run(git + ["-c", "user.name=test", "-c", "user.email=test@example.org",
+                                  "commit", "-qm", "fixture", "--no-gpg-sign"], check=True)
+            sha = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
+            (repo / ".git/info/attributes").write_text("*.go export-ignore\nnote export-subst\n")
+            (repo / "source.go").write_text("uncommitted")
+            baseline.archive(repo, sha, dst)
+            self.assertEqual((dst / "source.go").read_bytes(), b"package test\n")
+            self.assertEqual((dst / "note").read_bytes(), b"$Format:%H$")
+
     def test_pins(self):
         raw = baseline.MANIFEST.read_text()
         pins = baseline.parse_pins(raw)
