@@ -1,0 +1,76 @@
+package readonly
+
+import (
+	"testing"
+	"treedb.dev/engine/page"
+	"treedb.dev/internal/node"
+)
+
+// Only the interim point reader may use these two fields. Check the actual
+// tree instead of assuming writer options guarantee index-resident leaves.
+func (db *DB) GoanyRoot(t *testing.T) map[string]uint64 {
+	t.Helper()
+	r, err := selectRoot(db.pager, db.vlog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	limit := db.pager.PageCount()
+	seen := make(map[uint64]bool)
+	pending := []uint64{r.userRootPageID}
+	leaves := 0
+	for len(pending) > 0 {
+		id := pending[0]
+		pending = pending[1:]
+		if id >= limit || seen[id] {
+			t.Fatalf("invalid or duplicate page %d", id)
+		}
+		seen[id] = true
+		buf, err := db.pager.Get(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		n := node.NewNodeView(buf)
+		switch n.Type() {
+		case page.PageTypeLeaf:
+			leaves++
+		case page.PageTypeInternal:
+			for i := uint16(0); i < n.Count(); i++ {
+				ref, err := n.GetInternalChildRef(i)
+				if err != nil || !ref.IsPage() {
+					t.Fatalf("child %v, error %v", ref, err)
+				}
+				pending = append(pending, ref.Page)
+			}
+		default:
+			t.Fatalf("unexpected page type %d", n.Type())
+		}
+	}
+	if leaves < 2 {
+		t.Fatalf("only %d index leaves", leaves)
+	}
+	t.Logf("confirmed %d index pages, %d leaves", len(seen), leaves)
+	return map[string]uint64{"root": r.userRootPageID, "limit": limit}
+}
+
+func (db *DB) GoanyExternal(t *testing.T, key []byte) bool {
+	t.Helper()
+	e, err := db.tree.GetEntry(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return e.Flags&node.FlagPointer != 0
+}
+
+// Get trims excess backing capacity by copying the whole result. Replay its
+// exact GetAppend(nil) input outside timing. This excludes codec scratch.
+func (db *DB) GoanyTrim(t *testing.T, key []byte) int {
+	t.Helper()
+	buf, err := db.tree.GetAppend(key, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(buf) < cap(buf) {
+		return len(buf)
+	}
+	return 0
+}
