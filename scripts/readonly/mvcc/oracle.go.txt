@@ -1,0 +1,101 @@
+// Staged under the read-only source archive's module for internal visibility.
+package main
+
+import (
+	"bufio"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	m "treedb.dev/internal/mvcckey"
+)
+
+func code(err error) int {
+	switch err {
+	case nil:
+		return 0
+	case m.ErrZeroTimestamp:
+		return 1
+	case m.ErrKeyTooLarge:
+		return 2
+	case m.ErrWrongNamespace:
+		return 3
+	case m.ErrMalformedKey:
+		return 4
+	}
+	panic(err)
+}
+func unhex(s string) []byte {
+	b, err := hex.DecodeString(s)
+	if err != nil {
+		panic(err)
+	}
+	return b
+}
+func checkNil() {
+	n, err := m.EncodedLen(nil)
+	if n != 19 || err != nil {
+		panic("wrong nil-key size")
+	}
+	encoded, err := m.Encode(nil, 13)
+	if err != nil {
+		panic(err)
+	}
+	decoded, timestamp, err := m.Decode(encoded)
+	if decoded != nil || timestamp != 13 || err != nil {
+		panic("wrong empty-key decode")
+	}
+	dst, err := m.Append(nil, nil, 0)
+	if dst != nil || err != m.ErrZeroTimestamp {
+		panic("nil append changed destination")
+	}
+	dst, timestamp, err = m.DecodeAppend([]byte{}, nil)
+	if dst == nil || len(dst) != 0 || timestamp != 0 || err != m.ErrWrongNamespace {
+		panic("empty destination changed on decode error")
+	}
+}
+
+func main() {
+	checkNil()
+	sc := bufio.NewScanner(os.Stdin)
+	sc.Buffer(nil, 2<<20)
+	w := bufio.NewWriter(os.Stdout)
+	defer w.Flush()
+	for sc.Scan() {
+		f := strings.Split(sc.Text(), " ")
+		ts, err := strconv.ParseUint(f[0], 10, 64)
+		if err != nil {
+			panic(err)
+		}
+		k, p, end := unhex(f[1]), unhex(f[2]), unhex(f[3])
+		capHint := 0
+		if f[4] == "1" {
+			capHint = 65560
+		}
+		dst := func() []byte { d := make([]byte, 2, 2+capHint); d[0] = 7; d[1] = 255; return d }
+		out := func(b []byte, t uint64, err error) { fmt.Fprintf(w, "%x/%d/%d ", b, t, code(err)) }
+		n, err := m.EncodedLen(k)
+		fmt.Fprintf(w, "%d/%d ", n, code(err))
+		b, err := m.Encode(k, ts)
+		out(b, 0, err)
+		b, err = m.Append(dst(), k, ts)
+		out(b, 0, err)
+		b, t, err := m.Decode(p)
+		out(b, t, err)
+		b, t, err = m.DecodeAppend(dst(), p)
+		out(b, t, err)
+		fmt.Fprintf(w, "%t ", m.InNamespace(p))
+		prefixes(p, end, out)
+		out(m.AppendNamespaceLower(dst()), 0, nil)
+		out(m.AppendNamespaceUpper(dst()), 0, nil)
+		for _, fn := range []func([]byte, []byte) ([]byte, error){m.AppendLogicalPrefixLower, m.AppendLogicalPrefixUpper, m.AppendKeyVersionsLower, m.AppendKeyVersionsUpper} {
+			b, err := fn(dst(), k)
+			out(b, 0, err)
+		}
+		fmt.Fprintln(w)
+	}
+	if err := sc.Err(); err != nil {
+		panic(err)
+	}
+}

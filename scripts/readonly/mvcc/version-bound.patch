@@ -1,0 +1,12 @@
+--- a/codec.go
++++ b/codec.go
+@@ -239,4 +239 @@
+-	if _, err := EncodedLen(logical); err != nil {
+-		return dst, err
+-	}
+-	prefixLen, err := escapedPrefixLen(logical)
++	encodedLen, err := EncodedLen(logical)
+@@ -246 +243,2 @@
+-	dst = grow(dst, prefixLen+2)
++	// A version bound includes the terminator and omits the timestamp suffix.
++	dst = grow(dst, encodedLen-TimestampSize)
